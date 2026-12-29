@@ -299,26 +299,39 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
   /* Atölye (#atolye): the written rail is a narrow strip down the right edge and the panel opens BESIDE it
      (content on the left, tabs on the right) — not above it as the icons' tray does. Picking the open tab
      again puts the panel away and the model takes the room back (App.tsx's onPick, showLeft/showRight). */
+  /* Atölye (#atolye): the written rail is a narrow strip down the right edge and the panel opens BESIDE it
+     (content on the left, tabs on the right) — not above it as the icons' tray does. Every tab stays in the
+     strip: the names are written on their side, the open one is marked on the panel's side, and picking the
+     open one again puts the panel away (App.tsx's onPick). Five names fit a 900px window; a shorter one
+     scrolls the strip instead of spilling out of it. */
   .web-tray.text-rail {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: stretch;
     justify-content: flex-end;
     gap: 0;
 
     .web-rail {
       order: 2;
+      flex: none;
       width: 30px;
-      height: 100%;
-      gap: 2px;
-      padding-left: 2px;
+      height: auto;
+      min-height: 0;
+      gap: 3px;
+      padding: 0 0 0 2px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
     }
 
     .web-tile {
-      width: 28px;
+      flex: none;
+      align-items: center;
       justify-content: center;
+      width: 28px;
       padding: 0;
       border-radius: 4px 0 0 4px;
       background: var(--glass);
+      overflow: hidden;
 
       &:hover .web-pill,
       &:focus-visible .web-pill {
@@ -332,9 +345,20 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
     }
 
     .web-pill {
-      padding: 8px 2px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      /* the icon tray's pill is a 23px-high box: written on its side the height is the length of the word */
+      height: auto;
+      min-height: 0;
+      max-height: 100%;
+      line-height: 1;
+      overflow: hidden;
+      padding: 6px 0;
       background: none;
       box-shadow: none;
+      font-size: 11px;
+      letter-spacing: 0.5px;
     }
 
     .panel.left {
@@ -393,32 +417,7 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
     color: var(--accent-ink);
   }
 
-  // Atölye (#atolye): the rail writes its panels on their side, with no icons — the name reads bottom-up,
-  // the open one is tinted, and picking it again puts the panel away (App.tsx's onPick).
-  .web-rail.text {
-    gap: 4px;
 
-    .web-tile {
-      justify-content: center;
-      padding: 4px 2px;
-      border-radius: 6px;
-
-      &:hover .web-pill,
-      &:focus-visible .web-pill,
-      &.on .web-pill {
-        background: var(--accent-soft);
-      }
-    }
-
-    .web-pill {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      height: auto;
-      padding: 8px 4px;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-    }
-  }
 
   .web-panel-head .web-icon {
     background: transparent;
@@ -426,3 +425,8 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
   }
 }
 
+/* Atölye (#atolye): the scenes bar takes the strip under the header, so the tray starts below it — only where
+   the bar is drawn (other workspaces keep the tray where it was). */
+.app.has-scenes .web-tray {
+  top: calc(#{$bar} + 42px);
+}
