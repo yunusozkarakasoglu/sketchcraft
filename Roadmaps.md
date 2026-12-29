@@ -1,33 +1,27 @@
 # Roadmaps.md
 
-## Aktif: Sıfır — Kurulum ve Özelleştirme Zemini
+## Aktif: Sıfır 1 — Beş Hedef (kullanıcı tanımlı)
 
-| # | Adım | Durum |
-| --- | --- | --- |
-| 1 | Hazır sürüm kurulumu (SketchCraft + RenderCraft) | ✅ |
-| 2 | Kaynak klonu + GitHub çatalı (`origin`/`upstream`) | ✅ |
-| 3 | Mimari haritası ve hafıza dosyaları | ✅ |
-| 4 | İlk kaynak derleme (motor + masaüstü) | ⬜ |
-| 5 | Özelleştirme kapsamını belirleme | ⬜ |
+| # | Hedef | Kertе | Durum |
+| --- | --- | --- | --- |
+| 0 | Kaynaktan ilk derleme (motor + masaüstü) — her kaynak değişikliğinin önkoşulu | 0 | ⬜ |
+| 1 | Dikey sekmeli yeni menü paneli (`sidetabs.ts` + `App.tsx` + `webrail.tsx`) | 2 | ⬜ |
+| 2 | LLM entegrasyonu, API ile (OpenAI-uyumlu, tool calling) — `agents.rs` yanına ikinci sağlayıcı | 3 | ⬜ |
+| 3 | Kendi özel toolbar seti (`workspace.ts` TOOL_INFO + WORKSPACES grupları + deri ikonları) | 2 | ⬜ |
+| 4 | Kendi eklentilerimiz (Curviloft tarzı "line to surface" dahil) | 1 | ⬜ |
+| 5 | Kendi workspace'imiz (`WORKSPACES` kaydı + `WorkspaceId` + locale) | 1 | ⬜ |
 
-## Sıradaki: Sıfır 1 — Görünüm (kodsuz önce)
+Önerilen sıra: **5 → 3 → 1 → 4 → 2** (ucuz ve görünür olan önce; AI en büyük iş).
 
-1. Kendi derimiz `.sketchskin`: palet, köşe yarıçapı, font, araç ikonları → `~/Documents/SketchCraft/Skins/`
-2. Varsayılan deri + yerleşim seçimi (Classic / floating / side)
-3. Türkçe metin gözden geçirmesi
+## Sıfır 2 — Kendi üretim setimiz
 
-## Sıradaki: Sıfır 2 — Marka ve Varsayılanlar (kaynak)
-
-1. `productName` / `identifier` / pencere başlığı / ikonlar
-2. Açılış modeli, birim varsayılanı, panel düzeni
-3. Araç çubuğu ve kısayol düzeni (`toolbar.tsx`, `workspace.ts`, `shortcuts.tsx`)
-
-## Sıradaki: Sıfır 3 — Yetenek
-
-1. Kendi plugin'imiz (kodsuz, `Plugins/`)
-2. Yoğun kullanılan işler için viewport aracı (test senaryosu zorunlu)
-3. MCP ile Pi entegrasyonu
+- Kendi derimiz (`.sketchskin`) + kendi araç ikon seti
+- TR levha/stok profili (210×280, kerf 4 mm, ₺) — kesim stoğu varsayılanı
+- Kendi komponent kütüphanesi (`~/Documents/SketchCraft/Library/`)
+- Pi ↔ SketchCraft MCP bağı
 
 ## Tamamlanan
 
-- Sıfır 0 — Kurulum: iki uygulama hazır sürümden kuruldu ve uçtan uca doğrulandı (SketchCraft modeli → RenderCraft render).
+- **Sıfır 0 — Kurulum**: SketchCraft v0.3.30 + RenderCraft v0.3.3 hazır sürümden kuruldu, uçtan uca doğrulandı (SketchCraft modeli → RenderCraft render).
+- **Sıfır 0.5 — Çatal**: kaynak klonlandı, GitHub çatalı + `origin`/`upstream`, hafıza dosyaları, ilk commit (`824030b8`).
+- **Sıfır 0.75 — Araştırma**: genişletme yüzeyi haritası (deri, plugin, script, workspace, MCP) + 5 hedefin kod karşılıkları.

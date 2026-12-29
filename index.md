@@ -42,7 +42,13 @@ Kurulu sürüm (repodan bağımsız): `~/Applications/SketchCraft/SketchCraft_0.
 | Render | `core/src/render.rs` (hızlı), `pt.rs` (path tracer) |
 | Hawalı yakalama (her imleçte) | `core/viewmath` → `viewmath/` + `app/src/viewmath.wasm.ts` |
 | Plugin sistemi | `core/plugins/` (kaynaklar), `app/src/plugins.tsx`, `sandbox.ts`, `lockdown.ts` |
-| MCP / ajan köprüsü | `core/src/mcp*.rs`, `./target/release/sketchcraft mcp` |
+| MCP / ajan köprüsü | `core/src/mcp.rs` (araçlar: `sketchcraft_info`, `sketchcraft_run`, `sketchcraft_render`), `./target/release/sketchcraft mcp` |
+| AI paneli (bugün) | `app/src/aipanel.tsx` + `agentchat.ts` ↔ `app/src-tauri/src/agents.rs` (Claude Code CLI) ↔ güvenlik `core/src/agentscope.rs` |
+| Yeni AI sağlayıcısı (API) | planlanan `app/src-tauri/src/apichat.rs` + `lib.rs::agent_ask_api` — olay şeması `AgentEvent` ile aynı |
+| Yan panel sekmeleri (dikey) | `app/src/sidetabs.ts` (`SideTab`, `ALL`, `panelTabs`) + `App.tsx` (`role="tablist"`, `tabLabel`) + `webrail.tsx` (`RAIL_ICONS`) |
+| Çalışma alanı (workspace) | `app/src/workspace.ts` → `WORKSPACES` (id, name, blurb, tools[], leftTab, showLeft/Right, dock, styles) + `WorkspaceId` |
+| Loft / yüzey (Curviloft) | `core/src/loft.rs` (804 satır) + `tools.loft` menüsü + `app/src/loftpanel.tsx` |
+| Kesim stoğu / fiyat | `app/src/cutstock.tsx`, `cutplan.ts` (kerf, levha, boy, para birimi) |
 
 ## Bilinen tuzaklar
 
@@ -54,6 +60,7 @@ Kurulu sürüm (repodan bağımsız): `~/Applications/SketchCraft/SketchCraft_0.
 
 ## Son commit'ler (bu çatal)
 
+- `hafıza: beş hedefin planı ve dosya eşlemesi` — 2. commit
 - `hafıza: proje dosyaları + çatal kurulumu` — ilk commit (upstream: `f1207111`)
 
 ## Köken
