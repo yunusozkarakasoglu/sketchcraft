@@ -1,0 +1,58 @@
+# Mimari.md
+
+## Katmanlar
+
+```
+core/        Rust motor: model, komutlar, içe/dışa aktarma, render, CLI, MCP
+viewmath/    Rust: her imleç hareketinde gereken matematik (snap, kesişim)
+             → motorda crate, pencerede WebAssembly (app/src/viewmath.wasm.<...>)
+app/src/     React + three.js arayüz: ekranlar, araçlar, paneller (iş mantığı YOK)
+app/src-tauri/ Tauri 2 kabuğu: pencere, menü, dosya, güncelleyici
+web/         tarayıcı sürümü (WASM motor)
+tools/       demo kaydı, UI suite'leri, tombstones (ölü kod), viewmath derleyici
+```
+
+**Karar:** mantık Rust'ta, arayüzde yalnız ekran. İstisnalar `CONTRIBUTING.md`'de sayılır
+(kamera, imleç mesafesi, önizleme çizimi, isabet seçimi, Outliner satırları, UV seçim/zoom).
+
+## Motor içi
+
+- Tek `Command` enum'u (`commands/command.rs`), JSON ↔ varyant. `Engine::exec_json` çalıştırır,
+  `mutates()` geri alınabilirliği söyler, `Engine::run` alan dosyasına dağıtır (`commands/`).
+- `model.rs`: kaynaklanmış köşe, kenar, delikli düzlemsel yüz; grup/komponent/tag/rehber/görünüm.
+- `scene.rs`: çizim için üçgen/kenar/outliner; UI'ya `Bulk::encode` ile tipli dizi olarak gider.
+- `live.rs`: model tek dosyada paylaşılır (uygulama + köprü + ajan). Kaydetme: serileştir → kilitle →
+  damga denetimi → yedek → geçici dosyaya yaz → rename. Çakışmada "insanın verisi kazanır".
+- `policy.rs`: plugin/ajan yetki listesi. `pt.rs`: path tracer + denoiser.
+
+## Arayüz içi
+
+- `App.tsx` yerleşim/menü/komut paleti; durum hooks'ta (`usefiles.ts`, `uselook.ts`, `useplugins.ts`).
+- `Viewport.tsx` (6.5k satır) tüm araçlar (basış + hareket adımı), snapping, eksen gizmo'su.
+- Paneller tek dosya birer: `buildpanels.tsx`, `library.tsx`, `entityinfo.tsx`, `materialspanel.tsx`,
+  `renderdialog.tsx`, `cutplan*`… ortak parçalar `panelkit.tsx`, diyaloglar `sheet.tsx`.
+- Stil SCSS: `styles/main.scss` sıralı partial listesi; çalışma anında tema → CSS özel değişkenleri
+  (`_tokens.scss`, `skins.ts`'ten).
+- Deri (skin): renk token'ları + yarıçap + font + isteğe bağlı araç ikonları; `.sketchskin` dosyası
+  olarak `~/Documents/SketchCraft/Skins` altında paylaşılabilir.
+- Komut yolu: masaüstünde Tauri, tarayıcıda köprü (`engine.ts`).
+
+## Yapılandırma ve sabitler
+
+- Sürüm dört yerde birlikte artar: `core/Cargo.toml`, `app/src-tauri/Cargo.toml`,
+  `app/src-tauri/tauri.conf.json`, `app/package.json`.
+- Rust sürümü `rust-toolchain.toml`'de sabit (1.99.1); CI aynı sürümü kurar.
+- Marka: `brand/beaver.py` ikon/banner üretir; `app/src-tauri/icons/` paket ikonları.
+- Tauri kimliği `com.jasonsutter.sketchcraft` — kendi dağıtımımızda değişmeli (güncelleyici imzası da).
+
+## Güvenlik kararları (upstream)
+
+Köprü jetonu + aynı-köken + `lsof` süreç denetimi · sıkı CSP · fuzz'lanmış içe aktarıcılar ·
+sandbox'lı plugin (QuickJS) · ajanlar çalışma klasörüne kapatılır · atomik kaydetme + yedek ·
+imzalı güncelleme.
+
+## Özelleştirme sırası (bizim kararımız)
+
+1. Kod dışı: deri + plugin + Window › Scripts.
+2. Marka ve varsayılanlar: `tauri.conf.json`, `brand/`, `skins.ts` varsayılanları, `toolbar.tsx`/`workspace.ts`.
+3. Yeni yetenek: motor komutu (`core/`) + test, gerekirse viewport aracı (+ UI suite senaryosu).
