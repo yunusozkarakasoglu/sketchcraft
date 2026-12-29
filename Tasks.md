@@ -16,9 +16,12 @@
 - [x] `phoneui.tsx` STRIP + `paper.test.ts` kimlik listesi
 - [x] 16 dilde `app.ws.atolye.name` / `.blurb`
 
-## Faz 2 — Sahneler barı (üst şerit)
+## Faz 2 — Sahneler barı (üst şerit) ✅
 
-- [ ] `app/src/scenesbar.tsx`: sekme listesi, `+ Yeni Sahne`, çift tık adlandır, `×` sil (son sahne silinmez)
+- [x] `core/src/commands`: `rename_view` + `core/tests/scene_delta.rs` testi
+- [x] Dikey yazılı ray: panel rayın **solunda**, ikonsuz, aktif sekmeye tekrar tık = kapat
+- [x] Sahne barı header altına sabitlendi (`has-scenes`), model 34 px aşağıda
+- [x] `app/src/scenesbar.tsx`: sekme listesi, `+ Yeni Sahne`, çift tık adlandır, `×` sil (son sahne silinmez)
 - [ ] Kaydetme: `SaveView` (eye/target/fov + `style` = Styles; `parallel`, `xray`, `notes`…)
 - [ ] "değişti" işareti + **Görünümü Güncelle**
 - [ ] Yalnız `atolye` düzeninde görünür (diğer çalışma alanları etkilenmez)

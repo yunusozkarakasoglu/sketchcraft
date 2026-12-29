@@ -4,11 +4,11 @@
 
 | # | Hedef | Durum |
 | --- | --- | --- |
-| 1 | Dikey sekmeli yeni menü paneli | 🟡 Faz 1 iskelet hazır (yazılı ray); paneller Faz 5 |
+| 1 | Dikey sekmeli yeni menü paneli | 🟡 Ray + aç/kapat çalışıyor; panel içerikleri Faz 5 |
 | 2 | LLM entegrasyonu (API ile) | ✅ Motor + CLI + köprü + arayüz hazır |
-| 3 | Kendi özel toolbar seti | 🟡 Atölye araç grupları; özel yüzen barlar Faz 3, kullanıcı toolbar'ları Faz 4 |
+| 3 | Kendi özel toolbar seti | 🟡 Atölye araç grupları; yüzen setler altyapısı hazır (arranger.tsx), Faz 3'te bağlanacak |
 | 4 | Kendi eklentilerimiz (Curviloft: line to surface) | ⬜ Loft motoru hazır; plugin Faz 6 |
-| 5 | Kendi çalışma alanımız (Atölye) | ✅ Faz 1 |
+| 5 | Kendi çalışma alanımız (Atölye) | ✅ Faz 1 + sahneler barı (Faz 2) |
 
 **Kararlar (verildi):**
 - Atölye = **Görünüm › Çalışma Alanları**'na eklenen yeni çalışma alanı (yeni global düzen değil).
