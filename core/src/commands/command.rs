@@ -708,6 +708,9 @@ pub enum Command {
     /// they were. Returns the view (camera, style, section) for the app.
     ShowView { name: String },
     DeleteView { name: String },
+    /// Rename a saved view, keeping everything it remembers (camera, style, section, what it shows): the
+    /// Scenes bar's double-click rename. `to` must be free; an empty one is refused.
+    RenameView { from: String, to: String },
     Undo,
     Redo,
     /// Start one undo step that spans many commands (a plugin run); `end_batch` closes it.

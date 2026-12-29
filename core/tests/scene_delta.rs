@@ -506,3 +506,39 @@ fn edits_beside_see_through_and_unwrapped_faces_are_deltas_that_end_at_the_whole
     go(json!({"cmd": "delete", "ids": [faces[1]]}), "deleting the unwrapped face");
     go(json!({"cmd": "undo"}), "undo");
 }
+
+#[test]
+fn a_renamed_scene_keeps_what_it_remembers_and_reaches_the_app() {
+    let mut live = model();
+    let first = read(&live.scene_binary());
+    let mut seq = first.scene["srev"].as_u64();
+    run(&mut live, json!({"cmd":"save_view","name":"Garden","eye":[2,1,2],"target":[0,0,0],"fov":35,"style":{"xray":true,"parallel":true}}));
+    let saved = read(&live.scene_binary_since(seq));
+    seq = saved.scene["srev"].as_u64();
+
+    // the name alone changes: the camera, the look and the count stay exactly as they were
+    let reply = run(&mut live, json!({"cmd":"rename_view","from":"Garden","to":"Yard"}));
+    assert_eq!(reply["ok"], true, "{reply}");
+    let v = &live.engine.model.views[0];
+    assert_eq!(v.name, "Yard");
+    assert_eq!(v.eye, [2.0, 1.0, 2.0]);
+    assert_eq!(v.fov, 35.0);
+    assert_eq!(v.style.as_ref().unwrap()["xray"], json!(true));
+    assert_eq!(live.engine.model.views.len(), 1);
+
+    // the app is told, without the whole scene being drawn again
+    let renamed = read(&live.scene_binary_since(seq));
+    assert_eq!(renamed.scene["same"], true);
+    assert_eq!(renamed.scene["views"][0]["name"], json!("Yard"));
+
+    // a name that is taken, a name that isn't there, and an empty one are all refused, and change nothing
+    for (from, to) in [("Yard", "Yard"), ("Yard", "   "), ("Garden", "Other")] {
+        let bad = live.exec(&json!({"cmd":"rename_view","from":from,"to":to}));
+        assert_ne!(bad["ok"], json!(true), "rename {from:?} -> {to:?} was allowed: {bad}");
+        assert_eq!(live.engine.model.views[0].name, "Yard");
+    }
+
+    // one undo takes the name back
+    run(&mut live, json!({"cmd":"undo"}));
+    assert_eq!(live.engine.model.views[0].name, "Garden");
+}

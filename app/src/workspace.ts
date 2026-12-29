@@ -29,6 +29,8 @@ export interface Workspace {
   layout?: Layout;
   /** how the web layout's rail draws its panels: the built-in icons, or writing turned on its side (#atolye) */
   rail?: "icons" | "text";
+  /** a strip of saved scenes under the header (#atolye): the tabs, + scene, rename and "Update view" */
+  scenesBar?: boolean;
 }
 
 /** every tool that can sit on the toolbar, with its name and key */
@@ -182,6 +184,7 @@ export const WORKSPACES: Workspace[] = [
     dock: "bottom",
     layout: "web",
     rail: "text",
+    scenesBar: true,
   },
 ];
 

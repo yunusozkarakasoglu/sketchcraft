@@ -1265,7 +1265,7 @@ impl Engine {
         }
         if mutates || matches!(cmd, Command::Undo | Command::Redo) {
             self.revision += 1;
-            if matches!(cmd, Command::SaveView { .. } | Command::DeleteView { .. }) && self.ctx.is_none() {
+            if matches!(cmd, Command::SaveView { .. } | Command::DeleteView { .. } | Command::RenameView { .. }) && self.ctx.is_none() {
                 self.views_revision += 1;
             } else if !moves_work_only {
                 self.geo_revision += 1;
@@ -1656,7 +1656,7 @@ impl Engine {
             c @ (
                 Command::Guide { .. } | Command::Dimension { .. } | Command::DimensionEdit { .. } | Command::Text { .. } | Command::Units { .. } |
                 Command::ClearGuides { .. } | Command::ShowView { .. } | Command::SaveView { .. } | Command::SceneState { .. } | Command::ShadowFlags { .. } |
-                Command::MatchPhoto { .. } | Command::DeleteView { .. } | Command::Parts { .. } | Command::Quantities { .. } | Command::PluginData { .. } | Command::PartsLayout { .. } | Command::LayOutParts { .. } |
+                Command::MatchPhoto { .. } | Command::DeleteView { .. } | Command::RenameView { .. } | Command::Parts { .. } | Command::Quantities { .. } | Command::PluginData { .. } | Command::PartsLayout { .. } | Command::LayOutParts { .. } |
                 Command::Info { .. } | Command::ProjectPhoto { .. } | Command::PhotoSolve { .. } |
                 Command::Finish { .. } | Command::Options { .. } | Command::Report { .. }
             ) => self.run_annotate(c),

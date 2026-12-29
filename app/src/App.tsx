@@ -114,6 +114,7 @@ import { LayoutStage } from "./paper/LayoutStage";
 import { LayoutInspector } from "./paper/Inspector";
 import { AppearanceDialog, WorkspaceDialog } from "./appearance";
 import { WorkspaceStrip, wheelSideways } from "./wsstrip";
+import { ScenesBar } from "./scenesbar";
 import { SAVED_SCENE_MS, saveScene, showSceneTab } from "./scenesave";
 import { SAVE_SCENE } from "./emptymenu";
 import { setExtraButtons, Toolbar } from "./toolbar";
@@ -2741,6 +2742,18 @@ function ModelingApp() {
         </div>
       ) : (
         sidePanel
+      )}
+
+      {ws.scenesBar && (
+        <ScenesBar
+          views={scene?.views ?? []}
+          shot={() => (api.current ? { ...api.current.camera(), style: sceneProps().style as Record<string, unknown> } : null)}
+          onShow={(v) => void showView(v)}
+          onAdd={() => saveSceneAs()}
+          onUpdate={(name) => saveSceneAs(name).then(() => undefined)}
+          onRename={(from, to) => run({ cmd: "rename_view", from, to })}
+          onDelete={(name) => run({ cmd: "delete_view", name }).then(() => undefined)}
+        />
       )}
 
       <main

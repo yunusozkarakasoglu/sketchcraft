@@ -132,6 +132,8 @@ export interface SavedView {
   fov: number;
   /** Match Photo: the photo behind this view (data URL) */
   photo?: string;
+  /** the look the scene was saved with (the app's view style: xray, parallel, notes…), when it remembers one */
+  style?: Record<string, unknown>;
   /** shows only these and hides the rest, even what is drawn later (#229) */
   only?: number[];
 }

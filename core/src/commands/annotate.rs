@@ -366,6 +366,20 @@ impl Engine {
                 m.views.retain(|v| v.name != name);
                 json!({})
             }
+            Command::RenameView { from, to } => {
+                let to = to.trim().to_string();
+                if to.is_empty() {
+                    bail!("a scene needs a name");
+                }
+                if m.views.iter().any(|v| v.name == to) {
+                    bail!("a scene called {to} is already there");
+                }
+                let Some(v) = m.views.iter_mut().find(|v| v.name == from) else {
+                    bail!("no scene called {from}");
+                };
+                v.name = to;
+                json!({})
+            }
             Command::Parts { ids } => json!({"parts": crate::plugins::parts(m, &ids), "units": m.units}),
             Command::PartsLayout { ids, gap } => crate::parts_layout::reply(m, &ids, gap)?,
             Command::LayOutParts { .. } => unreachable!("handled above"),

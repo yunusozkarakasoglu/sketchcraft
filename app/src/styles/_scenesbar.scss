@@ -1,0 +1,135 @@
+// The Scenes bar (#atolye): a thin strip under the header, above the model, with one tab per saved scene.
+// It is in the page's flow (not over the model), so the model shortens by its height.
+
+.scenes-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 34px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.scenes-lbl {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scenes-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.scenes-tab {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border-radius: var(--radius);
+  background: var(--glass);
+
+  &.on {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+}
+
+.scenes-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 220px;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  .scenes-tab.on & {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+}
+
+.scenes-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.scenes-x {
+  padding: 0 6px 0 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--danger);
+  }
+}
+
+.scenes-add,
+.scenes-update {
+  flex: none;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--accent-ink);
+  font-family: var(--font);
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-soft);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+/* the one hint worth a second look: the scene on screen is no longer what was saved */
+.scenes-update {
+  margin-left: auto;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.scenes-rename {
+  width: 150px;
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+}
+
+.scenes-empty {
+  color: var(--muted);
+  font-size: 12px;
+}
