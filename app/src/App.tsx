@@ -2663,7 +2663,7 @@ function ModelingApp() {
   );
 
   return (
-    <div className={`app ${phoneUi ? "phone-ui " : tabletUi ? "tablet-ui " : ""}${arranged ? "arranged " : ""}${inLayout ? "ws-layout" : ""} ${showSide ? "" : "no-left"} ${rightShown ? "" : "no-right"} ${trayLeft ? "tray-on" : ""} ${phoneUi ? "" : ws.dock === "left" ? (barPlace ? "" : "dock-left") : ws.dock === "classic" ? "dock-classic" : ""} ${merged ? "panels-right" : ""} ${layout === "web" ? "web-layout" : ""} ${layout === "desktop" ? "desktop-layout" : ""}`}
+    <div className={`app ${phoneUi ? "phone-ui " : tabletUi ? "tablet-ui " : ""}${arranged ? "arranged " : ""}${inLayout ? "ws-layout" : ""} ${showSide ? "" : "no-left"} ${rightShown ? "" : "no-right"} ${trayLeft ? "tray-on" : ""} ${phoneUi ? "" : ws.dock === "left" ? (barPlace ? "" : "dock-left") : ws.dock === "classic" ? "dock-classic" : ""} ${merged ? "panels-right" : ""} ${layout === "web" ? "web-layout" : ""} ${layout === "desktop" ? "desktop-layout" : ""}${ws.scenesBar ? " has-scenes" : ""}`}
       data-tool-size={toolTrim ? "compact" : undefined} data-panel-size={uiSize.panels}
       style={{ ...panelW.style, ...gridStyle, "--tool-button-trim": `${toolTrim}px` } as CSSProperties}>
       {layout === "desktop" ? (
@@ -2736,7 +2736,7 @@ function ModelingApp() {
       )}
 
       {layout === "web" ? (
-        <div className="web-tray">
+        <div className={`web-tray${ws.rail === "text" ? " text-rail" : ""}`}>
           {sidePanel}
           <WebRail tabs={tabs} cur={curTab} open={showSide} label={tabLabel} text={ws.rail === "text"} onPick={(t) => (showSide && t === curTab ? editWs({ showLeft: false, showRight: false }) : (showSide || editWs({ showLeft: true }), chooseTab(t)))} />
         </div>

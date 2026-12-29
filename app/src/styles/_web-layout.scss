@@ -296,6 +296,59 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
     gap: 8px;
   }
 
+  /* Atölye (#atolye): the written rail is a narrow strip down the right edge and the panel opens BESIDE it
+     (content on the left, tabs on the right) — not above it as the icons' tray does. Picking the open tab
+     again puts the panel away and the model takes the room back (App.tsx's onPick, showLeft/showRight). */
+  .web-tray.text-rail {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0;
+
+    .web-rail {
+      order: 2;
+      width: 30px;
+      height: 100%;
+      gap: 2px;
+      padding-left: 2px;
+    }
+
+    .web-tile {
+      width: 28px;
+      justify-content: center;
+      padding: 0;
+      border-radius: 4px 0 0 4px;
+      background: var(--glass);
+
+      &:hover .web-pill,
+      &:focus-visible .web-pill {
+        background: var(--accent-soft);
+      }
+
+      &.on {
+        background: var(--panel);
+        box-shadow: inset 2px 0 0 var(--accent);
+      }
+    }
+
+    .web-pill {
+      padding: 8px 2px;
+      background: none;
+      box-shadow: none;
+    }
+
+    .panel.left {
+      order: 1;
+      max-height: 100%;
+      border-radius: 6px 0 0 6px;
+    }
+
+    /* the panel's own put-away button: the tab does that job here */
+    .web-panel-head .web-icon {
+      display: none;
+    }
+  }
+
   .web-tile {
     display: flex;
     align-items: center;
