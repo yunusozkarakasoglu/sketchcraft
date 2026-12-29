@@ -1,63 +1,58 @@
 # Tasks.md
 
-## Hedef 0 — İlk derleme (önkoşul)
+## Faz 0 — Checkpoint ve derleme
 
-- [x] `cargo build --release -p sketchcraft-core` (motor + `ai` modülü)
-- [ ] `libudev-dev` kur (SpaceMouse/hidapi için; derleme bunu bekliyor): `sudo apt install -y libudev-dev`
-- [ ] `cd app && npm run tauri build -- --bundles appimage` (~
-- [ ] Yeni AppImage'ı `~/Applications/SketchCraft/` içine koy, bağları güncelle
+- [x] `libudev-dev` kuruldu (hidapi/SpaceMouse önkoşulu)
+- [x] Hafıza dosyaları güncellendi + commit + push (checkpoint)
+- [ ] `npm run tauri build -- --bundles appimage` → yeni AppImage
+- [ ] Yeni AppImage'ı `~/Applications/SketchCraft/` içine al, `~/.local/bin` bağlarını + `.desktop` yolunu güncelle
+- [ ] Uygulamada doğrula: **Atölye** çalışma alanı (sağ dikey yazılı ray) + **AI** sekmesi (Claude Code | API) + Ayarlar › AI
 
-## Hedef 1 — Dikey sekmeli menü paneli
+## Faz 1 — Atölye çalışma alanı (iskelet) ✅
 
-- [ ] `sidetabs.ts`: `SideTab` union'a kendi sekmelerimiz (ör. `toolbox`, `metraj`, `ai-api`), `ALL` listesi
-- [ ] `App.tsx`: `tabLabel` + panel gövdesi eşlemesi + `role="tablist"` dikey yerleşim
-- [ ] `webrail.tsx`: `RAIL_ICONS`'a yeni sekmelerin ikonları
-- [ ] `workspace.ts` `leftTabs()`: hangi workspace'te görüneceği
-- [ ] `styles/_workspaces.scss` dikey şerit stilleri + locale anahtarları (`tab.*`)
+- [x] `workspace.ts`: `atolye` kaydı + `layout?` ve `rail?` alanları
+- [x] `uselook.ts`: çalışma alanı kendi düzenini getirir
+- [x] `webrail.tsx` + `_web-layout.scss`: dikey **yazılı** ray (ikonsuz, aktif işaretli)
+- [x] `phoneui.tsx` STRIP + `paper.test.ts` kimlik listesi
+- [x] 16 dilde `app.ws.atolye.name` / `.blurb`
 
-## Hedef 2 — LLM entegrasyonu (API)
+## Faz 2 — Sahneler barı (üst şerit)
 
-- [ ] `app/src-tauri/src/apichat.rs`: OpenAI-uyumlu `/chat/completions` + tool calling, `ureq` (rustls)
-- [ ] `lib.rs`: `agent_ask_api(app, ask, on: Channel<Value>)` — olay şeması mevcut `AgentEvent` ile aynı
-- [ ] Araç şeması: `core/src/mcp.rs::tools()` yeniden kullan (`sketchcraft_info`, `sketchcraft_run`, `sketchcraft_render`)
-- [ ] Güvenlik: `core/src/agentscope.rs` limitleri (pin, silme onayı, geri alma) aynen uygulanır
-- [ ] Ayarlar: Settings › AI (base URL, model, anahtar) — anahtar `app_data_dir` 0600, loglanmaz
-- [ ] Sağlayıcı seçimi AI sekmesinde: "Claude Code (yerel)" | "API"
+- [ ] `app/src/scenesbar.tsx`: sekme listesi, `+ Yeni Sahne`, çift tık adlandır, `×` sil (son sahne silinmez)
+- [ ] Kaydetme: `SaveView` (eye/target/fov + `style` = Styles; `parallel`, `xray`, `notes`…)
+- [ ] "değişti" işareti + **Görünümü Güncelle**
+- [ ] Yalnız `atolye` düzeninde görünür (diğer çalışma alanları etkilenmez)
+- [ ] `styles/_scenesbar.scss`, locale (16 dil), test
 
-## Hedef 3 — Kendi toolbar seti
+## Faz 3 — Özel yüzen barlar (Loft / Bezier / Push-Pull)
 
-- [ ] Kullanılacak araç listesini belirle (50 araçtan seçim)
-- [ ] `workspace.ts` `WORKSPACES[].tools` gruplarını kendi düzenimize göre yaz
-- [ ] Kendi ikon seti: deri `icons` alanı (`app/src/classicicons.ts` deseni)
-- [ ] Taşma/`+N more` ve satır sayısını kontrol et (`ROWS_KEY`)
+- [ ] `app/src/floatbar.tsx`: tutamaç (nokta ızgara), serbest sürükleme, çift tık = varsayılan konum, z-index
+- [ ] **Loft** grubu: Loft (var), Süpürme = `followme` (var), Ray (loft `rails`), **Revolve → Faz 6**
+- [ ] **Bezier** grubu: `spline`/`bezier` araçları + kalem
+- [ ] **Push/Pull** grubu: `push`, `offset`, `followme`
+- [ ] Grup görünürlüğü Eklentiler toggle'larına bağlı (Faz 5 ile)
 
-## Hedef 4 — Kendi eklentilerimiz
+## Faz 4 — Kullanıcı Toolbars paneli
 
-- [ ] `line-to-surface` plugin: iki+ profil seç → `loft` komutu (profiles, rails, smooth, closed) → panelde sonuç
-- [ ] TR profil kesit kütüphanesi (NPU/NPI/kutu profil → katı)
-- [ ] Metraj/teklif plugin'i (seçim → alan/hacim/adet tablosu → CSV)
-- [ ] Her plugin `~/Documents/SketchCraft/Plugins/<ad>/` + `plugin.json` + `main.js`; toolbar butonu ikonuyla
+- [ ] İkon havuzu (TOOL_INFO + plugin butonları) → sepet, sırala, ayraç ekle
+- [ ] Konum: Alt / Üst / Sol / Sağ; Göster/Gizle, Düzenle, Sil
+- [ ] Saklama: `uselook` (kişisel tercih); float bar Faz 3 bileşenini yeniden kullanır
 
-## Hedef 5 — Kendi workspace'imiz
+## Faz 5 — Paneller
 
-- [ ] `WorkspaceId` union'a id (ör. `atolye`)
-- [ ] `WORKSPACES` kaydı: tools[], `leftTab`, `showLeft/showRight`, `dock`, `styles`
-- [ ] locale `app.ws.<id>.blurb` + workspace adı
-- [ ] `skins.ts` bu workspace'i varsayılan yapan deri (isteğe bağlı)
+- [ ] Kütüphane: **Dokular/Materyaller | Modeller** alt sekmeleri + ŞEKİLLER kategorisi (Katı/Delik mevcut)
+- [ ] **Eklentiler** sekmesi: arama + Tümü/Kurulu/Aktif + toggle (mevcut `enabled`) → Faz 3 gruplarını göster/gizle
+- [ ] **Görünümler** sekmesi + **Channel Box** grubu (tek Anahat kararı)
 
-## Notlar / tuzaklar
+## Faz 6 — Motor
 
-- **Loft zaten motor içinde** (`core/src/loft.rs`, 804 satır; `tools.loft` menüsü + `app/src/loftpanel.tsx`).
-  "Line to surface" için yeni geometri yazılmaz; eksik olan hızlı akış plugin'e yazılır.
-- AI panelinin bugünkü tek sağlayıcısı Claude Code CLI'ıdır (`agents.rs`, PATH'te `claude` arar).
-- CSP `connect-src`'te serbest https yok → API çağrısı **Rust tarafında** yapılır, tarayıcıdan değil.
-- Yeni menü öğesi/side tab/workspace eklemek testleri düşürebilir: `app/tests/menus.test.ts`, `npm run check`, `npx tsc --noEmit`.
+- [ ] `revolve` komutu: profil + eksen + açı + segments (`core/src/commands/` + `commands/command.rs` + Rust testi)
+- [ ] "line to surface" plugin'i: seçili profiller → `loft` (form + sonuç tablosu)
 
 ## Tamamlanan
 
-- [x] v0.3.30 hazır sürüm kuruldu (`~/Applications/SketchCraft/`)
-- [x] RenderCraft v0.3.3 kuruldu (`~/RenderCraft`)
-- [x] Kaynak klon + GitHub çatalı (`origin`/`upstream`), ilk commit ve push
+- [x] Hazır sürüm kurulumu (SketchCraft + RenderCraft), uçtan uca doğrulama
+- [x] Kaynak klon + GitHub çatalı, `origin`/`upstream`, ilk commit/push
 - [x] Genişletme yüzeyi araştırması + 5 hedefin dosya eşlemesi
-- [x] **AI sağlayıcısı (hedef 2)**: `core/src/ai.rs` (ayar 0600, OpenAI-uyumlu, MCP araçları, agentscope kuralları), CLI `sketchcraft ai`, köprü `/ai/*`, Tauri komutları, Ayarlar › AI, AI sekmesi Claude Code | API, 16 dilde metinler. Uçtan uca doğrulandı (info → shape+paint → render, modelde Box).
-- [x] **Atölye çalışma alanı (hedef 5, faz 1)**: `WORKSPACES`'e `atolye` (araç grupları, kütüphane, web düzeni), `uselook` düzen geçişi, dikey **yazılı ray** (`webrail.tsx` + SCSS), phoneui + test güncellemesi. `tsc` + `npm run check` + 37 test yeşil.
+- [x] **AI sağlayıcısı (hedef 2)**: `core/src/ai.rs`, CLI, `/ai/*` uçları, Tauri komutları, Ayarlar › AI, AI sekmesi sağlayıcı anahtarı; uçtan uca test (info → shape+paint → render)
+- [x] **Atölye faz 1 (hedef 5)**: workspace + yazılı dikey ray + düzen geçişi

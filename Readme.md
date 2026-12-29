@@ -53,6 +53,22 @@ cd app && npx tsc --noEmit -p . && npm run check && npm test
 
 Tarayıcı suite'leri (Playwright): `node tools/ui-tests/run.mjs`.
 
+## Bu çatalın ekleri
+
+**AI sağlayıcısı.** SketchCraft'ın kendi AI servisi yok; AI sekmesi bugüne kadar yalnız yerel Claude Code
+programını çalıştırıyordu. Bu çatal ikinci bir sağlayıcı ekledi: **OpenAI-uyumlu herhangi bir API**
+(QwenCloud Token Plan, OpenAI, DeepSeek, OpenRouter, yerel Ollama/LM Studio).
+
+- **Ayarlar › AI**: adres, model, anahtar (yalnız yazılır, geri okunmaz), sıcaklık, token sınırı, **Dene**.
+- Model, MCP'nin üç aracını kullanır: `sketchcraft_info`, `sketchcraft_run`, `sketchcraft_render`;
+  her çağrı `agentscope` kurallarına tabidir (çalışma klasörü, silme koruması, geri alma).
+- Anahtar `~/Documents/SketchCraft/ai.json` içinde, izin **0600**; veya `SKETCHCRAFT_AI_KEY`.
+- Komut satırı: `sketchcraft ai "..."` (ayrıca `--config`, `--set`, `--test`).
+
+**Atölye çalışma alanı.** `Görünüm › Çalışma Alanları` altında yeni kayıt: şekillendirme araçları tek
+grupta, Kütüphane paneli, sağ kenarda **yazıyla** çalışan dikey ray. Seçilince uygulama `web` düzenine geçer;
+diğer çalışma alanları ve Classic düzeni değişmez.
+
 ## Katkı / lisans
 
 Kod MIT. Çatal kendi özelleştirmelerimizi taşır; upstream geliştirmesi `git fetch upstream` ile alınır.

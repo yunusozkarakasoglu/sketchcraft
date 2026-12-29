@@ -45,3 +45,19 @@ render: `render.rs` (hızlı), `pt.rs` (path tracer + denoiser) · `plugins.rs`,
 
 `~/RenderCraft` (RenderCraft 0.3.3) — SketchCraft modellerini fotogerçekçi resim/filme çevirir;
 `sketchcraft-core`'u git bağımlılığı olarak kullanır, aynı `.sketchcraft` formatını okur.
+
+## Bu çatalın eklediği yüzey
+
+| Özellik | Nerede | Durum |
+| --- | --- | --- |
+| AI sağlayıcısı (OpenAI-uyumlu API) | `core/src/ai.rs` + `/ai/*` köprü uçları + `ai_*` Tauri komutları | ✅ çalışıyor |
+| AI arayüzü | `app/src/aisettings.tsx` (Ayarlar › AI), `apichat.tsx` (API sohbeti) | ✅ |
+| Atölye çalışma alanı | `app/src/workspace.ts` (`atolye`), dikey **yazılı** ray | 🟡 iskelet |
+| Sahneler barı, yüzen Loft/Bezier barları, kullanıcı toolbar'ları | planlandı | ⬜ Faz 2-4 |
+
+**AI varsayılanları:** uç `https://token-plan.maas.qwencloudapi.com/compatible-mode/v1`, model
+`deepseek-v4.1-flash-1017` (QwenCloud Token Plan, OpenAI-uyumlu; `tool_calls` + `reasoning_content` destekli).
+Anahtar `~/Documents/SketchCraft/ai.json` (0600) veya `SKETCHCRAFT_AI_KEY`.
+
+**Tasarım girdileri:** `files/Sketchcraft-Workspace-Raporu.md` (şartname) ve
+`files/Dikey+Sekmeli+Sekiller+Arayuzu.tar.gz` (tek dosya React prototipi) — repoya girmez, referanstır.

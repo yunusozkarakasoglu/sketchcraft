@@ -56,3 +56,29 @@ imzalı güncelleme.
 1. Kod dışı: deri + plugin + Window › Scripts.
 2. Marka ve varsayılanlar: `tauri.conf.json`, `brand/`, `skins.ts` varsayılanları, `toolbar.tsx`/`workspace.ts`.
 3. Yeni yetenek: motor komutu (`core/`) + test, gerekirse viewport aracı (+ UI suite senaryosu).
+
+## Bu çatalın katmanları
+
+### AI katmanı (`core/src/ai.rs`)
+
+```
+ai_ask (Tauri) ─┐
+/ai/ask (köprü) ─┼→ ai::ask() → POST {base_url}/chat/completions (ureq, https-only, 180 s)
+CLI `ai` ───────┘        │
+                         ├→ araç şeması: mcp::tools()  (info / run / render)
+                         └→ araç çağrısı: mcp::handle_tool_call() → agentscope kuralları
+```
+
+- Ayarlar `ai.json` (canlı model dosyasının yanında, 0600); anahtar hiçbir cevapta geri dönmez.
+- `layout` global ayardır; bir çalışma alanına düzen bağlamak için `Workspace.layout` ( `switchWs` uygular ).
+- Ray çeşidi `Workspace.rail: "icons" | "text"` — Atölye yazılı rayı kullanır.
+
+### Karar günlüğü
+
+| Karar | Gerekçe |
+| --- | --- |
+| Atölye = yeni **Workspace**, yeni global Layout değil | Classic/floating düzenleri bozulmaz, upstream birleşmesi temiz kalır |
+| Sağda **tek Anahat** sekmesi | İkinci Anahat aynı içeriğin kopyasıydı (`SideTab` tekil anahtar) |
+| **Revolve** motor komutu olarak | Plugin'e özel kalmasın; CLI/MCP/UI aynı anda kazansın |
+| Yüzey grubunun adı **Loft** | Motorun gerçek adı (`loft.rs`, #27), Curviloft sadece esin kaynağı |
+| AI aracı olarak MCP şeması yeniden kullanıldı | Tek doğruluk kaynağı; yeni araç MCP'ye eklenince AI da kazanır |
