@@ -2,14 +2,13 @@
 .quad-panes {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template: 1fr 1fr / 1fr 1fr;
+  /* split view (#atolye): the panes are placed from viewport/split.ts, one box each, so no grid here */
   pointer-events: none;
   z-index: 1;
 }
 
 .quad-pane {
-  position: relative;
+  position: absolute;
   box-shadow: inset 0 0 0 0.5px rgba(40, 44, 60, 0.35);
 
   &.active {

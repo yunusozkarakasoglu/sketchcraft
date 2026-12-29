@@ -22,6 +22,9 @@ export interface MenuAction {
 }
 
 /** everything the menus read from the app, and every handler they call */
+/** the arrangements the View › Split view submenu offers */
+const SPLITS: import("./viewport/split").SplitLayout[] = ["one", "cols", "leftRows", "rightRows", "grid"];
+
 export interface MenuCtx {
   // the state the menus look at
   /** a dimension is picked (Delete removes it) */
@@ -109,9 +112,9 @@ export interface MenuCtx {
   /** the camera glides to a stop after an orbit or pan (#251) */
   glide: boolean;
   toggleGlide: () => void;
-  /** View › Four Views: Top, Perspective, Front and Right side by side */
-  fourViews: boolean;
-  toggleFourViews: () => void;
+  /** Split view (#atolye): the model view divided into panes (viewport/split.ts) */
+  split: import("./viewport/split").SplitLayout;
+  setSplit: (l: import("./viewport/split").SplitLayout) => void;
   /** Window › Scripts (#786): open or not; null where there are none (a phone) */
   scripts: boolean | null;
   toggleScripts: () => void;
@@ -266,7 +269,7 @@ export function buildMenuActions(c: MenuCtx): Record<string, MenuAction> {
   add("view.perspective", () => c.setStyles({ parallel: false }), model, !s.parallel);
   add("view.parallel", () => c.setStyles({ parallel: true }), model, !!s.parallel);
   add("view.glide", c.toggleGlide, true, c.glide);
-  add("view.quad", c.toggleFourViews, model, c.fourViews);
+  for (const l of SPLITS) add(`view.split.${l}`, () => c.setSplit(l), model, c.split === l);
 
   // every tool a menu offers (Draw, Tools, Camera)
   for (const id of ["orbit", "pan", "zoom", "zoomwindow", "position", "lookaround", "walk", "line", "freehand", "spline", "arc", "arccenter", "arc3", "pie", "rect", "rrect", "circle", "polygon", "torus", "wall", "room", "select", "move", "rotate", "scale", "push", "wallpull", "followme", "offset", "inset", "insertloop", "knife", "tape", "dimension", "text", "paint", "vpaint", "tpaint", "erase", "section"] as const) {

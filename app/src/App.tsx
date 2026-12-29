@@ -16,7 +16,8 @@ import { Sheet, SheetFoot, SheetHead } from "./sheet";
 import { Welcome, startWords, welcomeAtStart, type SketchUpLook } from "./welcome";
 import { cleanLabel, cleanText } from "./pluginclean";
 import { glideOn, setGlide as saveGlide } from "./glide";
-import { readFourViews, saveFourViews } from "./viewport/quad";
+import { readSplit, saveSplit, type SplitLayout } from "./viewport/split";
+import { SplitGlyph } from "./splitglyph";
 import { groupRepairNotice, groupRepairOf } from "./grouprepair";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClassicTray } from "./classictray";
@@ -549,10 +550,10 @@ function ModelingApp() {
     saveGlide(on);
   };
   /** View › Four Views: Top, Perspective, Front and Right (viewport/quad.ts); kept for next time */
-  const [fourViews, setFourViewsState] = useState(readFourViews);
-  const setFourViews = (on: boolean) => {
-    setFourViewsState(on);
-    saveFourViews(on);
+  const [splitView, setSplitState] = useState<SplitLayout>(readSplit);
+  const setSplitView = (l: SplitLayout) => {
+    setSplitState(l);
+    saveSplit(l);
   };
   /** the view bar's style toggles, unfolded on a narrow model view */
   const [viewsMore, setViewsMore] = useState(false);
@@ -1752,7 +1753,7 @@ function ModelingApp() {
       toggle("edges", tr("menu.edges"), "view.edges"),
       { id: "view.backedges", label: tr("menu.backEdges"), hint: tr("menu.view"), run: () => setStyles((s) => ({ ...s, backEdges: !s.backEdges, xray: false })) },
       toggle("parallel", tr("menu.parallel"), "view.parallel"),
-      { id: "view.quad", label: tr("menu.fourViews"), hint: tr("menu.view"), run: () => setFourViews(!fourViews) },
+      ...(["one", "cols", "leftRows", "rightRows", "grid"] as const).map((l) => ({ id: `view.split.${l}`, label: tr(`menu.split.${l}`), hint: tr("menu.splitView"), run: () => setSplitView(l) })),
       { id: "view.glide", label: tr(glide ? "palette.glideOff" : "palette.glideOn"), hint: hn("menu.camera", "palette.d.glide"), run: () => setGlide(!glide) },
       { id: "view.vertexcolors", label: tr("menu.vertexColors"), hint: hn("menu.view", "palette.d.vertexColors"), run: () => setStyles((s) => ({ ...s, vertexColors: s.vertexColors === false })) },
       toggle("hideRest", tr("palette.hideRest"), "view.hiderest"),
@@ -1873,8 +1874,8 @@ function ModelingApp() {
     },
     glide,
     toggleGlide: () => setGlide(!glide),
-    fourViews,
-    toggleFourViews: () => setFourViews(!fourViews),
+    split: splitView,
+    setSplit: setSplitView,
     scripts: canScript ? scripts.open : null,
     toggleScripts,
     scratchpad: padUi.open,
@@ -2805,7 +2806,7 @@ function ModelingApp() {
           onParallel={(on) => setStyles((s) => (!!s.parallel === on ? s : { ...s, parallel: on }))}
           api={api}
           paused={inLayout}
-          quad={fourViews}
+          split={splitView}
           typedDraft={typed}
           onTypedUsed={() => setTyped("")}
           wheelMode={wheelMode}
@@ -2918,9 +2919,14 @@ function ModelingApp() {
           <button onClick={() => api.current?.nextView()} title={tr("app.nextTip")} aria-label={tr("menu.nextView")}>
             ›
           </button>
-          <button className={fourViews ? "on" : ""} title={tr("app.fourViewsTip")} onClick={() => setFourViews(!fourViews)}>
-            {tr("app.fourViews")}
-          </button>
+          {/* split view (#atolye): the layout picker — the whole view, or two, three or four panes */}
+          <span className="seg split-pick" role="radiogroup" aria-label={tr("menu.splitView")}>
+            {(["one", "cols", "leftRows", "rightRows", "grid"] as const).map((l) => (
+              <button key={l} role="radio" aria-checked={splitView === l} className={splitView === l ? "on" : ""} title={tr(`menu.split.${l}`)} aria-label={tr(`menu.split.${l}`)} onClick={() => setSplitView(l)} data-testid={`split-${l}`}>
+                <SplitGlyph layout={l} />
+              </button>
+            ))}
+          </span>
           <span className="vsep" />
           {/* on a narrow model view these fold behind ⋯ (they're in the View and Camera menus too), so the bar stays one row, #226 */}
           <button className={`views-more${viewsMore ? " on" : ""}`} aria-expanded={viewsMore} title={viewsMore ? tr("app.fewerTip") : tr("app.moreTip")} onClick={() => setViewsMore((v) => !v)}>

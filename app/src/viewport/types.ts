@@ -221,8 +221,9 @@ export interface Props {
   onHideHelp?: () => void;
   /** the view is put away (the Layout workspace covers it): it keeps everything but draws nothing and takes no keys */
   paused?: boolean;
-  /** View › Four Views: Top, Perspective, Front and Right side by side (viewport/quad.ts) */
-  quad?: boolean;
+  /** Split view (#atolye): how many panes the model view is divided into, and in what arrangement
+   *  (viewport/split.ts); "one" is the whole view */
+  split?: import("./split").SplitLayout;
   /** what's typed in the Value box and not yet entered: Insert Loop takes a count from it on the next click (#352) */
   typedDraft?: string;
   /** the draft was used: empty the Value box */

@@ -61,7 +61,8 @@ import { closedPartOf, FACE_TOOLS } from "./viewport/closedpart";
 import { FrameWatch } from "./viewport/framewatch";
 import { FrameGovernor, LIVE_BASE_EXPOSURE, LIVE_PRESETS, effectiveQuality, exposureOf, liveFill, liveStyles, qualityOf, type LiveStats } from "./viewport/live";
 import { LiveRig, LiveSky } from "./viewport/liverig";
-import { PANES, PANE_DIRS, isFlatView, paneAt, paneBox, paneLabel, type PaneName } from "./viewport/quad";
+import { PANE_DIRS, isFlatView, paneLabel, type PaneName } from "./viewport/quad";
+import { paneAtPoint, splitBoxes, type SplitLayout } from "./viewport/split";
 import { FACE_OFFSET, FACE_OFFSET_UNDER_PICTURES, PICTURE_OFFSET } from "./viewport/depth";
 import { FIT_RADIUS_FLOOR, MAX_PERSPECTIVE_NEAR, MIN_ZOOM_DISTANCE, fitDistance, fitRadius, perspectiveNear } from "./viewport/fit";
 import { buildingBox, landscapeMesh, placeLandscape, releaseLandscape } from "./viewport/landscape";
@@ -316,7 +317,7 @@ export default function Viewport(props: Props) {
   /** render on demand: decides each animation frame whether the view needs drawing */
   const frameWatch = useRef<FrameWatch | null>(null);
   /** Four Views: each pane's own camera and target (the active pane's live in t.camera and t.controls while it's active) */
-  const quad = useRef<{ on: boolean; active: number; panes: { name: PaneName; cam: THREE.PerspectiveCamera | THREE.OrthographicCamera; target: THREE.Vector3 }[] }>({ on: false, active: 1, panes: [] });
+  const quad = useRef<{ on: boolean; layout: SplitLayout; active: number; panes: { name: PaneName; cam: THREE.PerspectiveCamera | THREE.OrthographicCamera; target: THREE.Vector3 }[] }>({ on: false, layout: "one", active: 0, panes: [] });
   const [quadActive, setQuadActive] = useState(1);
   /** the camera move in progress (goTo): finished at once when Four Views changes pane */
   const camMove = useRef<(() => void) | null>(null);
@@ -377,7 +378,7 @@ export default function Viewport(props: Props) {
       // mid-operation (a line started in Top), the pane under the pointer follows it, so it can be finished in Front
       if (e.type === "pointermove" && !(st.current.op && !(e as PointerEvent).buttons)) return;
       const r = renderer.domElement.getBoundingClientRect();
-      activatePane(paneAt(e.clientX - r.left, e.clientY - r.top, r.width, r.height));
+      activatePane(paneAtPoint(quad.current.layout, e.clientX - r.left, e.clientY - r.top, r.width, r.height));
     };
     for (const k of ["pointerdown", "pointermove", "wheel"] as const) el.addEventListener(k, paneUnder, { capture: true, passive: true });
 
@@ -718,9 +719,10 @@ export default function Viewport(props: Props) {
       } else if (q.on) {
         // Four Views: each pane with its own camera (the active one's is the live camera); no ambient occlusion here
         const size = renderer.getSize(new THREE.Vector2());
+        const boxes = splitBoxes(q.layout, size.x, size.y);
         renderer.setScissorTest(true);
-        for (let i = 0; i < 4; i++) {
-          const b = paneBox(i, size.x, size.y);
+        for (let i = 0; i < boxes.length && i < q.panes.length; i++) {
+          const b = boxes[i];
           const y = size.y - b.y - b.h; // WebGL counts from the bottom
           renderer.setViewport(b.x, y, b.w, b.h);
           renderer.setScissor(b.x, y, b.w, b.h);
@@ -882,10 +884,9 @@ export default function Viewport(props: Props) {
   }, [props.styles.liveExposure]);
 
   useEffect(() => {
-    if (props.quad) enterQuad();
-    else if (quad.current.on) leaveQuad();
+    enterSplit(props.split ?? "one");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.quad]);
+  }, [props.split]);
 
   // ---------------------------------------------------------------- labels
   /** Keep one DOM label per spec; positions are updated every frame. */
@@ -1903,7 +1904,7 @@ export default function Viewport(props: Props) {
     const r = t.current!.renderer.domElement.getBoundingClientRect();
     const q = quad.current;
     if (!q.on) return r;
-    const b = paneBox(q.active, r.width, r.height);
+    const b = splitBoxes(q.layout, r.width, r.height)[q.active] ?? { x: 0, y: 0, w: r.width, h: r.height };
     return new DOMRect(r.left + b.x, r.top + b.y, b.w, b.h);
   }
 
@@ -1917,8 +1918,8 @@ export default function Viewport(props: Props) {
   function paneOffset(): { x: number; y: number } {
     const el = host.current;
     if (!quad.current.on || !el) return { x: 0, y: 0 };
-    const b = paneBox(quad.current.active, el.clientWidth, el.clientHeight);
-    return { x: b.x, y: b.y };
+    const b = splitBoxes(quad.current.layout, el.clientWidth, el.clientHeight)[quad.current.active];
+    return { x: b?.x ?? 0, y: b?.y ?? 0 };
   }
 
   /** Four Views: keep the active pane's camera, then make pane `i` the one the tools and the camera controls work in. */
@@ -1949,16 +1950,29 @@ export default function Viewport(props: Props) {
     frameWatch.current?.invalidate();
   }
 
-  /** Four Views on: Top, Front and Right framed on the whole model; the view as it was becomes the Perspective pane. */
-  function enterQuad() {
+  /**
+   * Split view on (#atolye): the view as it was keeps the first pane and the extra panes are framed flat views
+   * (Top, Front, Right...), so the first pane is the one at the top-left. A layout that needs fewer panes than are
+   * there drops the last ones; cameras already made are kept when the layout changes.
+   */
+  function enterSplit(layout: SplitLayout) {
     const T = t.current;
     const el = host.current;
     if (!T || !el) return;
     const q = quad.current;
-    q.panes = PANES.map((name) => (name === "persp" ? { name, cam: T.camera.clone(), target: T.controls.target.clone() } : flatPane(name)));
-    q.active = 1;
+    if (layout === "one") return leaveQuad();
+    const want = splitBoxes(layout, el.clientWidth, el.clientHeight).length;
+    if (!q.on || q.panes.length === 0) {
+      q.panes = [{ name: "persp", cam: T.camera.clone(), target: T.controls.target.clone() }];
+      q.active = 0;
+    }
+    const starters: Exclude<PaneName, "persp">[] = ["top", "front", "right", "top"];
+    while (q.panes.length < want) q.panes.push(flatPane(starters[q.panes.length - 1] ?? "top"));
+    if (q.panes.length > want) q.panes = q.panes.slice(0, want);
+    q.layout = layout;
     q.on = true;
-    setQuadActive(1);
+    if (q.active >= want) q.active = 0;
+    setQuadActive(q.active);
     T.controls.enableRotate = true;
     frameWatch.current?.invalidate();
   }
@@ -6483,11 +6497,16 @@ export default function Viewport(props: Props) {
           {(Icons as unknown as Record<string, () => React.ReactNode>)[tool]?.()}
         </div>
       )}
-      {props.quad && (
+      {props.split && props.split !== "one" && (
         <div className="quad-panes" aria-hidden>
-          {PANES.map((name, i) => (
-            <div key={name} className={`quad-pane${i === quadActive ? " active" : ""}`} data-pane={name}>
-              <span>{tl(paneNames[i] ?? (name === "persp" ? "menu.perspective" : `menu.view.${name}`))}</span>
+          {splitBoxes(props.split, 1000, 1000).map((b, i) => (
+            <div
+              key={i}
+              className={`quad-pane${i === quadActive ? " active" : ""}`}
+              data-pane={i}
+              style={{ left: `${b.x / 10}%`, top: `${b.y / 10}%`, width: `${b.w / 10}%`, height: `${b.h / 10}%` }}
+            >
+              <span>{tl(paneNames[i] ?? "menu.perspective")}</span>
             </div>
           ))}
         </div>

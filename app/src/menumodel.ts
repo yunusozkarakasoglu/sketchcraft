@@ -6,6 +6,7 @@
 // ("file.save", "tool:line", "view.xray"), so the key shown beside the item is whatever the person has set.
 
 import { WORKSPACES } from "./workspace";
+import { SPLIT_LAYOUTS } from "./viewport/split";
 import { WHEEL_MODES } from "./viewport/wheel";
 import { LANGUAGE_IDS } from "./languages";
 import { PLUGINS_UI } from "./pluginsui";
@@ -27,6 +28,9 @@ export interface Menu {
 }
 
 const SEP: MenuItem = { sep: true };
+
+/** Split view (#atolye): one item per arrangement, ticked for the one in use. */
+const SPLIT_ITEMS: MenuItem[] = SPLIT_LAYOUTS.map((l) => ({ id: `view.split.${l}`, label: `menu.split.${l}`, check: true }));
 const act = (id: string, label: string, kind?: "check" | "radio"): MenuItem => ({ id, label, ...(kind ? { kind } : {}) });
 /** a tool; `label` where its short name would read the same as another's (two kinds of "Arc") */
 const tool = (name: string, label = `tool.${name}`): MenuItem => ({ id: `tool:${name}`, label, tool: label.startsWith("tool.") });
@@ -182,7 +186,7 @@ export const MENUS: Menu[] = [
       act("view.perspective", "menu.perspective", "radio"),
       act("view.parallel", "menu.parallel", "radio"),
       act("view.glide", "menu.glide", "check"),
-      act("view.quad", "menu.fourViews", "check"),
+      { label: "menu.splitView", items: SPLIT_ITEMS }, 
       SEP,
       tool("orbit"),
       tool("pan"),
