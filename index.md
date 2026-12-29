@@ -35,7 +35,8 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 | **Çalışma alanı (workspace)** | `app/src/workspace.ts` → `WORKSPACES` (id, name, blurb, tools[], leftTab, showLeft/Right, dock, styles, `layout?`, `rail?`) |
 | Düzen (layout) | `app/src/uselook.ts` (`switchWs` çalışma alanının düzenini uygular), `Layout`: classic/floating/side/web/desktop |
 | Yan panel sekmeleri | `app/src/sidetabs.ts` (`SideTab`, `panelTabs`) + `app/src/App.tsx` (`tabLabel`, `role="tablist"`) |
-| Dikey ray | `app/src/webrail.tsx` (`text` = Atölye'nin yazılı rayı) + `styles/_web-layout.scss` |
+| Dikey ray | `app/src/webrail.tsx` (`text` = yazılı ray; aktif sekme ray üstünde kalır, tekrar tık = paneli kapat) + `styles/_web-layout.scss` (`.web-tray.text-rail`) |
+| Sahneler barı | `app/src/scenesbar.tsx` + `styles/_scenesbar.scss` (`.app.has-scenes`); motor `rename_view` |
 | Channel Box / Öznitelikler / Anahat | `app/src/channelbox.tsx` (#412) |
 | Şekiller (Katı/Delik) | `app/src/shapespanel.tsx` + `app/src/shapes.ts` + `holes.ts` |
 | Sahneler (kayıtlı görünüm) | komut `SaveView` (`eye/target/fov/style/section/only`), panel `app/src/views.tsx` |
@@ -55,6 +56,10 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 - Prototip: `files/Dikey+Sekmeli+Sekiller+Arayuzu.tar.gz` (tek dosya React mock; yerleşim/davranış referansı)
 
 ## Bilinen tuzaklar
+
+- **Yazılı ray**: `.web-pill` taban yüksekliği 23px'tir; dikey yazıda bu, kelimenin boyu olur → `height: auto` şart, yoksa metin kırpılır.
+- **Tepsi üstü**: `.app.has-scenes .web-tray { top: calc($bar + 42px) }` — sahne barı (34px) tepsinin üstünü örter, yoksa ilk sekme gizlenir.
+- `editWs({showLeft:false,showRight:false})` paneli kapatır; klasik `.no-left.no-right` kuralı ikisini birlikte ister.
 
 - `app/src/viewmath.plain.ts` / `viewmath.wasm.ts` **üretilir** — elle düzenlenmez.
 - Köprü jetonu `.bridge-token`; dev sunucu `/__bridge-token` ile verir.
