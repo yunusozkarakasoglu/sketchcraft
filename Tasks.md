@@ -2,9 +2,10 @@
 
 ## Hedef 0 — İlk derleme (önkoşul)
 
-- [ ] `cargo build --release -p sketchcraft-core`
-- [ ] `cd app && npm ci && npm run tauri build` (Rust 1.99.1 indirilecek, ~25-45 dk)
-- [ ] `npm run dev` + `sketchcraft bridge` ile tarayıcı döngüsünü doğrula
+- [x] `cargo build --release -p sketchcraft-core` (motor + `ai` modülü)
+- [ ] `libudev-dev` kur (SpaceMouse/hidapi için; derleme bunu bekliyor): `sudo apt install -y libudev-dev`
+- [ ] `cd app && npm run tauri build -- --bundles appimage` (~
+- [ ] Yeni AppImage'ı `~/Applications/SketchCraft/` içine koy, bağları güncelle
 
 ## Hedef 1 — Dikey sekmeli menü paneli
 
@@ -58,3 +59,5 @@
 - [x] RenderCraft v0.3.3 kuruldu (`~/RenderCraft`)
 - [x] Kaynak klon + GitHub çatalı (`origin`/`upstream`), ilk commit ve push
 - [x] Genişletme yüzeyi araştırması + 5 hedefin dosya eşlemesi
+- [x] **AI sağlayıcısı (hedef 2)**: `core/src/ai.rs` (ayar 0600, OpenAI-uyumlu, MCP araçları, agentscope kuralları), CLI `sketchcraft ai`, köprü `/ai/*`, Tauri komutları, Ayarlar › AI, AI sekmesi Claude Code | API, 16 dilde metinler. Uçtan uca doğrulandı (info → shape+paint → render, modelde Box).
+- [x] **Atölye çalışma alanı (hedef 5, faz 1)**: `WORKSPACES`'e `atolye` (araç grupları, kütüphane, web düzeni), `uselook` düzen geçişi, dikey **yazılı ray** (`webrail.tsx` + SCSS), phoneui + test güncellemesi. `tsc` + `npm run check` + 37 test yeşil.
