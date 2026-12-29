@@ -1,5 +1,16 @@
 # Tasks.md
 
+## Hedef 2 turu — Atölye arayüzü (kullanıcı istekleri)
+
+| # | İş | Durum |
+| --- | --- | --- |
+| P4 | **Bölünmüş görünüm**: 4 düzen (2 sütun · sol sütun bölünmüş · sağ sütun bölünmüş · 2×2) + tek görünüm, panel başına kamera, görünüm çubuğunda ikonlu seçici | ✅ kod + test, derleme sürüyor |
+| P2 | Toolbar grubu başlığında **Düzenle** (satır × sütun, yatay/dikey) + **Kilit** | ⬜ |
+| P3 | Sürüklerken **hizalama kılavuzları** (kırmızı kenar/merkez, mavi eşit aralık) + ölçü etiketi | ⬜ |
+| P1 | **Kütüphane → Modeller \| Dokular/Materyaller**; malzeme seçimi kütüphaneden, ayarları Özellikler'de | ⬜ |
+| P5 | Hazır 6 çalışma alanını **tamamen kaldır**; kullanıcı kendi çalışma alanını (tema + araç seti + düzen) yaratır | ⬜ |
+| P6 | Panel içerikleri: Eklentiler toggle'ları, Görünümler | ⬜ |
+
 ## Faz 0 — Checkpoint ve derleme
 
 - [x] `libudev-dev` kuruldu (hidapi/SpaceMouse önkoşulu)
