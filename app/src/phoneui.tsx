@@ -21,6 +21,8 @@ const STRIP: Record<WorkspaceId, readonly string[]> = {
   previz: ["select", "move", "rotate", "position", "walk"],
   animate: ["select", "move", "rotate", "scale", "orbit"],
   layout: [],
+  // Atölye: the phone strip keeps the five a person reaches for while shaping something
+  atolye: ["select", "line", "push", "move", "tape"],
 };
 
 /** The strip's tools: the workspace's five, the last giving its place to the tool in use when that is another one. */

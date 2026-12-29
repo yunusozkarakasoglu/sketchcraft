@@ -42,7 +42,6 @@ libc = "0.2"
 [target.'cfg(target_os = "android")'.dependencies]
 # Android has no curl: downloads run in this process (plugnet::download_in_process). rustls with the bundled web roots,
 # (ureq bundles the webpki roots), no OpenSSL and no native TLS; nothing here is built for desktop or the browser.
-ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 [target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
 # Render on the graphics card (pt/gpu.rs): Metal, DirectX 12 and Vulkan; the processor does it where there is none
@@ -52,6 +51,9 @@ wgpu = { version = "=31.0.1", default-features = false, features = ["std", "wgsl
 # Check the project's minisign signature on plugin-library and Warehouse downloads (#816). Pure-Rust ed25519; not built
 # for the browser, which does no downloads. The same scheme already guards the app updater and RenderCraft.
 minisign-verify = "0.3"
+# The AI panel's API provider (ai.rs): one HTTPS call, no OpenSSL and no native TLS. Not built for the browser, which
+# has no engine process to make it from (Settings › AI says so there).
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 [dev-dependencies]
 zip = { version = "9", default-features = false, features = ["deflate"] }

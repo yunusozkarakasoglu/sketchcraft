@@ -12,6 +12,7 @@ import { onMobileApp } from "./engine";
 import { saveInWindowMenus, useInWindowMenus } from "./menubarpref";
 import { hasNativeMenus } from "./nativemenu";
 import { Sheet, SheetFoot, SheetHead } from "./sheet";
+import { AiSettings } from "./aisettings";
 import { cleanUiSize, loadUiSize, saveUiSize, UI_SIZES, type UiSize } from "./uiscale";
 import { UNIT_OPTIONS } from "./units";
 import type { Styles } from "./viewport/types";
@@ -20,7 +21,7 @@ const TINT_IDS = Object.keys(SELECTION_TINTS) as (keyof typeof SELECTION_TINTS)[
 /** the tint step nearest a stored tint */
 const tintId = (v: number) => TINT_IDS.reduce((a, b) => (Math.abs(SELECTION_TINTS[b] - v) < Math.abs(SELECTION_TINTS[a] - v) ? b : a));
 
-const SECTIONS = ["general", "selection", "look", "saving", "input"] as const;
+const SECTIONS = ["general", "ai", "selection", "look", "saving", "input"] as const;
 
 export function SettingsDialog({
   units,
@@ -151,6 +152,13 @@ export function SettingsDialog({
             )}
 
           </section>
+
+          {!inBrowser && (
+            <section id="settings-ai" aria-labelledby="settings-ai-h">
+              <div className="section-title" id="settings-ai-h">{t("settings.ai")}</div>
+              <AiSettings />
+            </section>
+          )}
 
           <section id="settings-selection" aria-labelledby="settings-selection-h">
           <div className="section-title" id="settings-selection-h">{t("settings.selection")}</div>

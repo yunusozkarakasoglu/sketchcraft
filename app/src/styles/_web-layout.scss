@@ -340,6 +340,33 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
     color: var(--accent-ink);
   }
 
+  // Atölye (#atolye): the rail writes its panels on their side, with no icons — the name reads bottom-up,
+  // the open one is tinted, and picking it again puts the panel away (App.tsx's onPick).
+  .web-rail.text {
+    gap: 4px;
+
+    .web-tile {
+      justify-content: center;
+      padding: 4px 2px;
+      border-radius: 6px;
+
+      &:hover .web-pill,
+      &:focus-visible .web-pill,
+      &.on .web-pill {
+        background: var(--accent-soft);
+      }
+    }
+
+    .web-pill {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      height: auto;
+      padding: 8px 4px;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+  }
+
   .web-panel-head .web-icon {
     background: transparent;
     box-shadow: none;

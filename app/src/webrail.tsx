@@ -76,16 +76,16 @@ export const RAIL_ICONS: Record<SideTab, () => ReactNode> = {
     ),
 };
 
-export function WebRail({ tabs, cur, open, label, onPick }: { tabs: readonly SideTab[]; cur: SideTab; open: boolean; label: (t: SideTab) => string; onPick: (t: SideTab) => void }) {
+export function WebRail({ tabs, cur, open, label, onPick, text }: { tabs: readonly SideTab[]; cur: SideTab; open: boolean; label: (t: SideTab) => string; onPick: (t: SideTab) => void; /** writing turned on its side, no icons (the Atölye workspace) */ text?: boolean }) {
   const { t: tr } = useLocale();
   // the open panel's own tile moves into its header, so the rail leaves it out
   const shown = open ? tabs.filter((t) => t !== cur) : tabs;
   return (
-    <nav className="web-rail" aria-label={tr("webrail.panels")}>
+    <nav className={`web-rail${text ? " text" : ""}`} aria-label={tr("webrail.panels")}>
       {shown.map((t) => (
-        <button key={t} className="web-tile" onClick={() => onPick(t)} aria-label={label(t)}>
+        <button key={t} className={`web-tile${t === cur ? " on" : ""}`} onClick={() => onPick(t)} aria-label={label(t)} data-testid={`rail-${t}`}>
           <span className="web-pill">{label(t)}</span>
-          <span className="web-icon">{RAIL_ICONS[t]()}</span>
+          {!text && <span className="web-icon">{RAIL_ICONS[t]()}</span>}
         </button>
       ))}
     </nav>

@@ -87,11 +87,11 @@ it("no Blender is no problem as the Render window opens, unless a picked one sto
 });
 
 it("every language has the new words", () => {
-  for (const loc of [de, es, fr, it_, ja, pt, zh] as Record<string, string>[]) {
+  for (const loc of [de, es, fr, it_, ja, pt, zh] as Record<string, string | null>[]) {
     for (const k of ["render.blender.locate", "render.blender.change", "render.blender.folder", "render.blender.folder.tip", "render.blender.at", "render.blender.located", "render.blender.missing", "render.blender.optional", "app.toastDismiss"]) {
       expect(loc[k], k).toBeTruthy();
       // "Blender: {path}" reads the same in several languages
-      if (k !== "render.blender.at") expect(loc[k], k).not.toBe((en as Record<string, string>)[k]);
+      if (k !== "render.blender.at") expect(loc[k], k).not.toBe((en as Record<string, string | null>)[k]);
     }
     expect(loc["render.blender.at"]).toContain("{path}");
     expect(loc["render.blender.located"]).toContain("{version}");

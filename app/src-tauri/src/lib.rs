@@ -157,6 +157,49 @@ fn agent_list() -> Value {
     agents::list()
 }
 
+/// The AI panel's other way (core/src/ai.rs): an OpenAI-compatible API instead of a local Claude Code.
+/// What is saved: the provider, the model and whether a key is there (the key itself is never sent back).
+#[cfg(desktop)]
+#[tauri::command(async)]
+fn ai_config() -> Value {
+    sketchcraft::ai::view()
+}
+
+#[cfg(desktop)]
+#[tauri::command(async)]
+fn ai_config_set(patch: Value) -> Value {
+    match sketchcraft::ai::update(&patch) {
+        Ok(v) => v,
+        Err(e) => serde_json::json!({"ok": false, "error": e.to_string()}),
+    }
+}
+
+#[cfg(desktop)]
+#[tauri::command(async)]
+fn ai_test() -> Value {
+    sketchcraft::ai::test()
+}
+
+/// One ask over the API: it runs the model's tool calls on the engine (the agent rules of `agentscope`), so it
+/// waits minutes like `agent_ask` and runs on a thread of its own, holding no lock between turns.
+#[cfg(desktop)]
+#[tauri::command]
+async fn ai_ask(app: tauri::AppHandle, ask: String) -> Value {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<App>();
+        let mut live = engine(&state);
+        live.flush_deferred();
+        let folder = live.doc.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| std::path::PathBuf::from("."));
+        let caller = sketchcraft::policy::Caller::Mcp(sketchcraft::policy::Workspace::at(&folder));
+        match sketchcraft::ai::ask(&mut live, &caller, &ask) {
+            Ok(v) => v,
+            Err(e) => serde_json::json!({"ok": false, "error": e.to_string()}),
+        }
+    })
+    .await
+    .unwrap_or_else(|e| serde_json::json!({"ok": false, "error": e.to_string()}))
+}
+
 /// The AI panel: run the agent on a request, telling the page what happens as it goes. Answers with the turn's number.
 #[cfg(desktop)]
 #[tauri::command]
@@ -727,7 +770,7 @@ pub fn run() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![exec, take_open_file, handoff_close, scene, scene_bin, sync, open_releases, portable, open_guide, open_link, photocraft_open, photocraft_poll, #[cfg(desktop)] recents::recent_files, #[cfg(desktop)] rendercraft_open, #[cfg(desktop)] rendercraft_update, #[cfg(desktop)] rendercraft_install, #[cfg(desktop)] community_status, #[cfg(desktop)] community_signin, #[cfg(desktop)] community_signin_check, #[cfg(desktop)] community_signout, #[cfg(desktop)] community_open, #[cfg(desktop)] community_submit, texturecraft_status, texturecraft_prepare, texturecraft_open, texturecraft_poll, spacemouse_enable, spacemouse_status, #[cfg(desktop)] agent_list, #[cfg(desktop)] agent_ask, #[cfg(desktop)] agent_stop, #[cfg(desktop)] agent_undo, #[cfg(mobile)] export_uri::export_stage, #[cfg(mobile)] export_uri::export_discard, #[cfg(mobile)] export_uri::export_deliver])
+        .invoke_handler(tauri::generate_handler![exec, take_open_file, handoff_close, scene, scene_bin, sync, open_releases, portable, open_guide, open_link, photocraft_open, photocraft_poll, #[cfg(desktop)] recents::recent_files, #[cfg(desktop)] rendercraft_open, #[cfg(desktop)] rendercraft_update, #[cfg(desktop)] rendercraft_install, #[cfg(desktop)] community_status, #[cfg(desktop)] community_signin, #[cfg(desktop)] community_signin_check, #[cfg(desktop)] community_signout, #[cfg(desktop)] community_open, #[cfg(desktop)] community_submit, texturecraft_status, texturecraft_prepare, texturecraft_open, texturecraft_poll, spacemouse_enable, spacemouse_status, #[cfg(desktop)] agent_list, #[cfg(desktop)] agent_ask, #[cfg(desktop)] agent_stop, #[cfg(desktop)] agent_undo, #[cfg(desktop)] ai_config, #[cfg(desktop)] ai_config_set, #[cfg(desktop)] ai_test, #[cfg(desktop)] ai_ask, #[cfg(mobile)] export_uri::export_stage, #[cfg(mobile)] export_uri::export_discard, #[cfg(mobile)] export_uri::export_deliver])
         .build(tauri::generate_context!())
         .expect("error while building SketchCraft")
         .run(|app, event| {

@@ -591,3 +591,63 @@ export interface TimelineFrame extends CamSpec {
   clock?: string;
   clip: number;
 }
+
+// ---- The AI panel's API connection (core/src/ai.rs) ----
+//
+// The same feature two ways: inside the desktop app through Tauri, in a browser through `sketchcraft bridge`
+// (/ai/...). What is saved never comes back with the key itself, only whether one is there.
+
+export interface AiConfig {
+  base_url: string;
+  model: string;
+  temperature: number;
+  max_tokens: number;
+  /** where the key comes from: the environment, the settings file, or nowhere */
+  key_from: "env" | "settings" | "none";
+  has_key: boolean;
+  path: string;
+  defaults: { base_url: string; model: string; key_env: string };
+}
+
+export interface AiChange {
+  base_url?: string;
+  model?: string;
+  temperature?: number;
+  max_tokens?: number;
+  key?: string;
+  clear_key?: boolean;
+  reset?: boolean;
+}
+
+export interface AiStep {
+  tool: string;
+  arguments: string;
+  reply: string;
+  failed: boolean;
+}
+
+export interface AiReply {
+  ok: boolean;
+  text?: string;
+  steps?: AiStep[];
+  turns?: number;
+  model?: string;
+  error?: string;
+}
+
+export const aiConfig = (): Promise<AiConfig> => (inTauri ? invoke<AiConfig>("ai_config") : http<AiConfig>("/ai/config"));
+
+export const aiConfigSet = (patch: AiChange): Promise<AiConfig> =>
+  inTauri ? invoke<AiConfig>("ai_config_set", { patch }) : http<AiConfig>("/ai/config", patch);
+
+export const aiTest = (): Promise<{ ok: boolean; model?: string; text?: string; error?: string }> =>
+  inTauri ? invoke("ai_test") : http("/ai/test", {});
+
+/** One ask: the model is given the three MCP tools and its calls run on this model (the agent rules apply). */
+export const aiAsk = (ask: string): Promise<AiReply> => (inTauri ? invoke<AiReply>("ai_ask", { ask }) : http<AiReply>("/ai/ask", { ask }));
+
+/** The provider the AI tab uses: the person's own program (Claude Code), or an OpenAI-compatible API. */
+export type AiProvider = "claude" | "api";
+const PROVIDER_KEY = "sketchcraft.aiProvider";
+export const aiProvider = (): AiProvider => (localStorage.getItem(PROVIDER_KEY) === "api" ? "api" : "claude");
+export const setAiProvider = (p: AiProvider) => localStorage.setItem(PROVIDER_KEY, p);

@@ -2737,7 +2737,7 @@ function ModelingApp() {
       {layout === "web" ? (
         <div className="web-tray">
           {sidePanel}
-          <WebRail tabs={tabs} cur={curTab} open={showSide} label={tabLabel} onPick={(t) => (showSide && t === curTab ? editWs({ showLeft: false, showRight: false }) : (showSide || editWs({ showLeft: true }), chooseTab(t)))} />
+          <WebRail tabs={tabs} cur={curTab} open={showSide} label={tabLabel} text={ws.rail === "text"} onPick={(t) => (showSide && t === curTab ? editWs({ showLeft: false, showRight: false }) : (showSide || editWs({ showLeft: true }), chooseTab(t)))} />
         </div>
       ) : (
         sidePanel

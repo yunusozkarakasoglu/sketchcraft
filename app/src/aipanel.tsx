@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { allowed, chatNow, chooseAgent, chosenAgent, compare, hear, listed, newChat, notSignedIn, opensAll, setChat, setTurn, useChat, working, type AgentEvent, type Change, type Part, type Pin, type Turn, type Yes } from "./agentchat";
-import { exec, inTauri, type Reply, type Scene } from "./engine";
+import { exec, inTauri, type AiProvider, type Reply, type Scene } from "./engine";
+import { AiProviderSwitch, ApiChat, startProvider } from "./apichat";
 import { openLink } from "./links";
 import { useLocale } from "./locale";
 import type { Sel } from "./selection";
@@ -37,6 +38,7 @@ export function AiPanel({ scene, sel, refresh }: { scene: Scene | null; sel: Sel
   const chat = useChat();
   const [agents, setAgents] = useState<Agent[] | null>(null);
   const [agent, setAgent] = useState(chosenAgent);
+  const [provider, setProvider] = useState<AiProvider>(startProvider);
   const look = useCallback(() => void invoke<Agent[]>("agent_list").then(setAgents, () => setAgents([])), []);
   useEffect(() => {
     look();
@@ -85,11 +87,20 @@ export function AiPanel({ scene, sel, refresh }: { scene: Scene | null; sel: Sel
   };
 
   if (!aiHere()) return <p className="ai-note">{t("ai.desktopOnly")}</p>;
+  // the API provider (core/src/ai.rs) needs no program on the computer: it is its own box
+  if (provider === "api")
+    return (
+      <div className="ai" data-testid="ai-panel">
+        <AiProviderSwitch value={provider} onChange={setProvider} />
+        <ApiChat refresh={refresh} />
+      </div>
+    );
   if (!agents) return null;
   if (!cur) return <First agents={agents} onUse={(id) => (chooseAgent(id), setAgent(id))} look={look} />;
 
   return (
     <div className="ai" data-testid="ai-panel">
+      <AiProviderSwitch value={provider} onChange={setProvider} />
       <div className="ai-who">
         <i className="ai-dot" />
         <b>{cur.name}</b>

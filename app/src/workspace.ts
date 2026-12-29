@@ -4,7 +4,7 @@
 
 import type { Styles, Tool } from "./Viewport";
 
-export type WorkspaceId = "model" | "arch" | "design" | "previz" | "animate" | "layout";
+export type WorkspaceId = "model" | "arch" | "design" | "previz" | "animate" | "layout" | "atolye";
 /** where the tool bar sits: floating along the bottom, down the left, or
  * "classic": docked edge to edge above the model, like SketchUp */
 export type Dock = "bottom" | "left" | "classic";
@@ -25,6 +25,10 @@ export interface Workspace {
   dock: Dock;
   /** view styles it turns on when you switch to it */
   styles?: Partial<Styles>;
+  /** the layout this workspace is arranged for, applied when it is picked (a workspace of its own keeps the others as they are) */
+  layout?: Layout;
+  /** how the web layout's rail draws its panels: the built-in icons, or writing turned on its side (#atolye) */
+  rail?: "icons" | "text";
 }
 
 /** every tool that can sit on the toolbar, with its name and key */
@@ -156,6 +160,28 @@ export const WORKSPACES: Workspace[] = [
     showLeft: true,
     showRight: true,
     dock: "bottom",
+  },
+  {
+    // #atolye: this fork's own workspace. The tool bar along the bottom, the Library and the Channel Box
+    // beside the model, and the web layout's rail writing its panels down the side instead of drawing them.
+    // Its floating Loft and Bezier bars are added by the tool bars panel (toolbars.tsx).
+    id: "atolye",
+    name: "Atölye",
+    blurb: "Your own bench: the shaping tools in one bar, the Library and the Channel Box beside the model, panels written down the right edge.",
+    tools: [
+      ["select"],
+      ["line", "freehand", "spline", "arc", "arccenter", "arc3", "pie", "rect", "rrect", "circle", "polygon"],
+      ["push", "offset", "followme"],
+      ["move", "rotate", "scale"],
+      ["tape", "protractor", "axes", "dimension", "text", "paint", "erase"],
+      CAMERA,
+    ],
+    leftTab: "library",
+    showLeft: true,
+    showRight: true,
+    dock: "bottom",
+    layout: "web",
+    rail: "text",
   },
 ];
 

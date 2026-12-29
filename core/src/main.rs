@@ -19,7 +19,11 @@
 //!       Check a plugin for the community library, as the app would install it (nothing is installed). Prints a
 //!       JSON report and exits with 1 when something has to be fixed.
 //!
-//!   sketchcraft mcp [--doc model.sketchcraft] [--workspace DIR | --any-path] [--rendercraft]
+//!   sketchcraft ai "ASK" [--doc model.sketchcraft] [--json]
+//!       Ask an AI over an OpenAI-compatible API (Settings › AI, or SKETCHCRAFT_AI_KEY) and run what it asks for.
+//!       --config prints the settings (never the key), --set field=value changes one, --test checks the key.
+//!
+
 //!       MCP server on stdio for AI agents. With --doc, the model is loaded
 //!       from FILE (if it exists) and saved back after every change. The
 //!       agent's files stay in the workspace: --workspace DIR, else the model's
@@ -29,11 +33,11 @@
 //!       --ask-deletes: it may not delete what was there when it started.
 
 use sketchcraft::Engine;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::io::{BufRead, Write};
 
 fn usage() -> ! {
-    eprintln!("usage:\n  sketchcraft run <script.jsonl> [--open FILE] [--save FILE] [--keep-going]\n  sketchcraft serve [--open FILE]\n  sketchcraft bridge [--port 5175]\n  sketchcraft fixture NAME [--seed N] --out FILE\n  sketchcraft check-plugin PLUGIN.zip [--entry ENTRY.json] [--taken id,id] [--main OUT.js]\n  sketchcraft check-model FOLDER [--picture OUT.png]\n  sketchcraft mcp [--doc FILE] [--workspace DIR | --any-path] [--rendercraft]");
+    eprintln!("usage:\n  sketchcraft run <script.jsonl> [--open FILE] [--save FILE] [--keep-going]\n  sketchcraft serve [--open FILE]\n  sketchcraft bridge [--port 5175]\n  sketchcraft fixture NAME [--seed N] --out FILE\n  sketchcraft check-plugin PLUGIN.zip [--entry ENTRY.json] [--taken id,id] [--main OUT.js]\n  sketchcraft check-model FOLDER [--picture OUT.png]\n  sketchcraft mcp [--doc FILE] [--workspace DIR | --any-path] [--rendercraft]\n  sketchcraft ai \"ASK\" [--doc FILE] [--json] | --config | --set FIELD=VALUE | --test");
     std::process::exit(2)
 }
 
@@ -161,6 +165,72 @@ fn main() {
             if let Err(e) = sketchcraft::http::serve_with(live, opts) {
                 eprintln!("{e}");
                 std::process::exit(1);
+            }
+        }
+        Some("ai") => {
+            let rest = &args[1..];
+            let config_only = rest.iter().any(|a| a == "--config");
+            let test_only = rest.iter().any(|a| a == "--test");
+            let mut sets: Vec<(String, String)> = Vec::new();
+            let mut i = 0;
+            while i < rest.len() {
+                let a = &rest[i];
+                let (kv, step) = if a == "--set" { (rest.get(i + 1).cloned().unwrap_or_default(), 2) } else if let Some(v) = a.strip_prefix("--set=") { (v.to_string(), 1) } else { i += 1; continue };
+                match kv.split_once('=') {
+                    Some((k, v)) => sets.push((k.trim().to_string(), v.trim().to_string())),
+                    None => {
+                        eprintln!("sketchcraft ai: --set wants field=value (got {kv})");
+                        std::process::exit(2);
+                    }
+                }
+                i += step;
+            }
+            if !sets.is_empty() {
+                let mut patch = serde_json::Map::new();
+                for (k, v) in sets {
+                    patch.insert(k.clone(), if k == "max_tokens" { json!(v.parse::<u32>().unwrap_or(4096)) } else if k == "temperature" { json!(v.parse::<f64>().unwrap_or(0.2)) } else if k == "clear_key" { json!(v == "1" || v == "true") } else { json!(v) });
+                }
+                match sketchcraft::ai::update(&Value::Object(patch)) {
+                    Ok(v) => println!("{v}"),
+                    Err(e) => {
+                        eprintln!("sketchcraft ai: {e}");
+                        std::process::exit(1);
+                    }
+                }
+                return;
+            }
+            if config_only {
+                println!("{}", sketchcraft::ai::view());
+                return;
+            }
+            if test_only {
+                let r = sketchcraft::ai::test();
+                println!("{r}");
+                std::process::exit(if r["ok"] == true { 0 } else { 1 });
+            }
+            let words: Vec<&String> = rest.iter().filter(|a| !a.starts_with("--") && *a != "ai").collect();
+            let Some(ask) = words.first().map(|w| w.to_string()).filter(|w| !w.is_empty()) else { usage() };
+            let doc = flag(rest, "--doc").map(std::path::PathBuf::from).unwrap_or_else(sketchcraft::live::default_doc);
+            let folder = doc.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| std::path::PathBuf::from("."));
+            let mut live = sketchcraft::live::Live::open(doc.clone());
+            let caller = sketchcraft::policy::Caller::Mcp(sketchcraft::policy::Workspace::at(&folder));
+            match sketchcraft::ai::ask(&mut live, &caller, &ask) {
+                Ok(r) if rest.iter().any(|a| a == "--json") => println!("{r}"),
+                Ok(r) => {
+                    for s in r["steps"].as_array().cloned().unwrap_or_default() {
+                        println!("[{}] {}", s["tool"].as_str().unwrap_or("?"), s["arguments"].as_str().unwrap_or(""));
+                    }
+                    if r["ok"] == true {
+                        println!("{}", r["text"].as_str().unwrap_or(""));
+                    } else {
+                        eprintln!("{}", r["error"].as_str().unwrap_or("failed"));
+                        std::process::exit(1);
+                    }
+                }
+                Err(e) => {
+                    eprintln!("sketchcraft ai: {e}");
+                    std::process::exit(1);
+                }
             }
         }
         Some("mcp") => {

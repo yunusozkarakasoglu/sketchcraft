@@ -4,6 +4,7 @@
 //! [`commands::Engine`], so the desktop app, scripts, the CLI and AI agents
 //! all drive exactly the same thing.
 
+pub mod ai;
 pub mod anim;
 pub mod agentscope;
 pub mod anchors;

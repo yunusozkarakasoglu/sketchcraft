@@ -128,6 +128,8 @@ export function useLook({ tool, chooseTool, setStyles, setTab }: {
     const w = withEdits(WORKSPACES.find((x) => x.id === id)!, wsEdits[id]);
     setWsId(id);
     store.set("sketchcraft.workspace", id);
+    // a workspace arranged for a layout of its own (Atölye: the web layout's rail and tray) takes the app there
+    if (w.layout && w.layout !== layout) setLayout(w.layout);
     setTab(w.leftTab);
     if (w.styles) setStyles((s) => ({ ...s, ...w.styles }));
     // a tool that isn't on this workspace's toolbar: back to Select (Layout leaves the model's tool alone)

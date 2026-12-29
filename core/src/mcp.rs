@@ -27,7 +27,7 @@ use serde_json::{json, Value};
 use std::io::{BufRead, Read, Write};
 use std::path::PathBuf;
 
-const REFERENCE: &str = r#"SketchCraft commands (JSON objects). Units meters, Z up, front of a street usually faces -Y. Add "as":"name" to remember a result id (face, group, instance, first of ids/edges); use "@name" anywhere an id goes.
+pub(crate) const REFERENCE: &str = r#"SketchCraft commands (JSON objects). Units meters, Z up, front of a street usually faces -Y. Add "as":"name" to remember a result id (face, group, instance, first of ids/edges); use "@name" anywhere an id goes.
 DRAW
 - rect {from, to}: axis-aligned rectangle (corners share one coordinate). On an existing face: strictly inside cuts a hole (window); touching its edge splits it (door at ground).
 - polygon {points}: planar face (within 1 cm is flattened).
@@ -408,7 +408,7 @@ fn ask_person(reader: &mut impl BufRead, out: &mut impl Write, waiting: &mut std
 }
 
 /// The tools on offer; RenderCraft's too, when `rendercraft`.
-fn tools(rendercraft: bool) -> Value {
+pub(crate) fn tools(rendercraft: bool) -> Value {
     let mut all = json!([
         {
             "name": "sketchcraft_run",

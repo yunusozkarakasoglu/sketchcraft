@@ -221,6 +221,35 @@ pub fn serve_with(mut live: Live, opts: Options) -> anyhow::Result<()> {
                     Err(e) => json!({"ok": false, "error": format!("bad JSON: {e}")}),
                 }
             }
+            // The AI panel's own calls (core/src/ai.rs). A settings read never carries the key back, only whether one is
+            // there. The ask runs the model's tool calls on this bridge's model, so it can take minutes and the scene
+            // does not answer until it is over (the desktop app runs the same code on a thread of its own).
+            (Method::Get, "/ai/config") => crate::ai::view(),
+            (Method::Post, "/ai/config") | (Method::Post, "/ai/ask") => {
+                let mut text = String::new();
+                if req.body_length().is_some_and(|n| n as u64 > MAX_BODY) {
+                    req.respond(Response::from_string("{\"ok\":false,\"error\":\"too large\"}").with_status_code(413)).ok();
+                    continue;
+                }
+                req.as_reader().take(1 << 20).read_to_string(&mut text).ok();
+                let body: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({}));
+                if path == "/ai/config" {
+                    crate::ai::update(&body).unwrap_or_else(|e| json!({"ok": false, "error": e.to_string()}))
+                } else {
+                    let ask = body["ask"].as_str().unwrap_or("").trim().to_string();
+                    if ask.is_empty() {
+                        json!({"ok": false, "error": "ask is empty"})
+                    } else {
+                        // an agent's limits (a workspace folder, deletions refused): the same rules MCP agents get
+                        let folder = live.doc.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| std::path::PathBuf::from("."));
+                        let agent = Caller::Mcp(crate::policy::Workspace::at(&folder));
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::ai::ask(&mut live, &agent, &ask)))
+                            .unwrap_or_else(|_| Ok(json!({"ok": false, "error": "the AI call hit a bug"})))
+                            .unwrap_or_else(|e| json!({"ok": false, "error": e.to_string()}))
+                    }
+                }
+            }
+            (Method::Post, "/ai/test") => crate::ai::test(),
             // reads are guarded like commands: a bug on a damaged model answers with an error, not a dead bridge
             (Method::Get, "/scene") => std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| live.scene())).unwrap_or_else(|_| json!({"ok": false, "error": "SketchCraft couldn't draw this model."})),
             (Method::Get, "/scene.bin") => {

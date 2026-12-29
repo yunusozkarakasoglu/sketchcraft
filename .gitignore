@@ -36,3 +36,4 @@ app/public/export-viewer/
 
 # the photo scan helper, built when the Mac app is bundled (tools/photoscan/build.mjs)
 app/src-tauri/bin/
+files/
