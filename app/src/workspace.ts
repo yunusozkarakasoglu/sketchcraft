@@ -31,6 +31,8 @@ export interface Workspace {
   rail?: "icons" | "text";
   /** a strip of saved scenes under the header (#atolye): the tabs, + scene, rename and "Update view" */
   scenesBar?: boolean;
+  /** the command buttons (split view's arrangements) in a set of their own, floating, to be moved where it suits */
+  cmdSet?: boolean;
 }
 
 /** every tool that can sit on the toolbar, with its name and key */
@@ -185,6 +187,7 @@ export const WORKSPACES: Workspace[] = [
     layout: "web",
     rail: "text",
     scenesBar: true,
+    cmdSet: true,
   },
 ];
 

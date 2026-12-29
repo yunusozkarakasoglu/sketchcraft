@@ -1,30 +1,8 @@
 // The little pictures in the split view picker (#atolye): one box per pane, drawn the way splitBoxes puts them,
 // so the button shows the arrangement it gives.
-import type { SplitLayout } from "./viewport/split";
+import { SPLIT_RECTS, type SplitLayout } from "./viewport/split";
 
-const RECTS: Record<SplitLayout, [number, number, number, number][]> = {
-  one: [[1, 1, 18, 14]],
-  cols: [
-    [1, 1, 8, 14],
-    [10, 1, 8, 14],
-  ],
-  leftRows: [
-    [1, 1, 8, 6],
-    [1, 8, 8, 7],
-    [10, 1, 8, 14],
-  ],
-  rightRows: [
-    [1, 1, 8, 14],
-    [10, 1, 8, 6],
-    [10, 8, 8, 7],
-  ],
-  grid: [
-    [1, 1, 8, 6],
-    [10, 1, 8, 6],
-    [1, 8, 8, 7],
-    [10, 8, 8, 7],
-  ],
-};
+const RECTS = SPLIT_RECTS;
 
 export function SplitGlyph({ layout }: { layout: SplitLayout }) {
   return (

@@ -18,6 +18,7 @@ import { cleanLabel, cleanText } from "./pluginclean";
 import { glideOn, setGlide as saveGlide } from "./glide";
 import { readSplit, saveSplit, type SplitLayout } from "./viewport/split";
 import { SplitGlyph } from "./splitglyph";
+import { splitButtons } from "./cmdbuttons";
 import { groupRepairNotice, groupRepairOf } from "./grouprepair";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClassicTray } from "./classictray";
@@ -121,6 +122,9 @@ import { SAVE_SCENE } from "./emptymenu";
 import { setExtraButtons, Toolbar } from "./toolbar";
 import { ArrangeLayer, FloatingSets, Grip, PanelHandle, panelStyle, ToolDocks, useArrangement, useDesktop, useSetName, type SetLook } from "./arranger";
 import { isMoved, MAIN, PLUGIN_SET, split, tracks, type Edge } from "./arrange";
+
+/** the set the Atölye command buttons live in (#atolye) */
+const VIEWS_SET = "atolye-views";
 import { loadPlugins, PluginFormDialog, PluginResultDialog, PluginsDialog, type Plugin, type PluginsTab } from "./plugins";
 import { usePlugins } from "./useplugins";
 import { WarehouseDialog } from "./warehouseui";
@@ -2577,13 +2581,28 @@ function ModelingApp() {
   );
 
   // ---- what was moved (#627)
-  const allExtra = animateWs ? [...pluginButtons, ...animShelf] : pluginButtons;
-  setExtraButtons(allExtra);
+  // the split view's arrangements as bar buttons (#atolye): the same pictures as the view bar's picker, but these can
+  // be dragged into a set of their own and kept wherever the person wants them
+  const splitCmds = splitButtons(splitView, setSplitView, (l) => tr(`menu.split.${l}`));
+  const barExtra = animateWs ? [...pluginButtons, ...animShelf] : pluginButtons;
+  // every command button has to be registered for its id to draw and run, but the split view's own live in a set
+  // of their own (below), not a second time on the main bar
+  setExtraButtons([...barExtra, ...splitCmds]);
   // the Web layout's panels are its own floating cards, and its model runs under everything: its tool sets can float, not dock
   const canDock = movable && layout !== "web";
-  const sorted = split(ws.tools, allExtra.map((b) => b.id), arr.a);
+  const sorted = split(ws.tools, barExtra.map((b) => b.id), arr.a);
   const barPlace = canDock ? arr.a.sets[MAIN] : undefined;
-  const movedSets = [...sorted.sets, ...(barPlace ? [{ id: MAIN, tools: sorted.bar[0] ?? [], groups: sorted.plugins.length ? [...sorted.bar, sorted.plugins] : sorted.bar, place: barPlace }] : [])];
+  // the split view's buttons as a bar of their own (#atolye): it floats where it was left, or just above the tool bar
+  const cmdSet = ws.cmdSet
+    ? [
+        {
+          id: VIEWS_SET,
+          tools: splitCmds.map((b) => b.id),
+          place: arr.a.sets[VIEWS_SET] ?? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth * 0.42)), y: Math.max(96, window.innerHeight - 150) },
+        },
+      ]
+    : [];
+  const movedSets = [...sorted.sets, ...cmdSet, ...(barPlace ? [{ id: MAIN, tools: sorted.bar[0] ?? [], groups: sorted.plugins.length ? [...sorted.bar, sorted.plugins] : sorted.bar, place: barPlace }] : [])];
   const chip = (
     <label className="chip" style={{ background: hex(color) }} title={tr("app.paintColor")}>
       <input type="color" value={hex(color)} onChange={(e) => (setColor(unhex(e.target.value)), chooseTool("paint"))} />
@@ -2884,7 +2903,7 @@ function ModelingApp() {
         {!inLayout && (
         <>
         {!phoneUi && !barPlace && sorted.bar.length + sorted.plugins.length > 0 && (
-        <Toolbar groups={sorted.bar} tool={tool} choose={(id) => chooseTool(id as Tool)} vertical={ws.dock === "left"} oneColumn={layout === "web"} reserve={layout === "desktop" ? 210 : 0} toolTrim={toolTrim} iconStyle={layout === "side" ? "workshop" : "default"} grow={ws.dock === "bottom" ? "up" : "down"} onCustomize={() => setShowWs(true)} extra={sorted.plugins.length ? allExtra : []}
+        <Toolbar groups={sorted.bar} tool={tool} choose={(id) => chooseTool(id as Tool)} vertical={ws.dock === "left"} oneColumn={layout === "web"} reserve={layout === "desktop" ? 210 : 0} toolTrim={toolTrim} iconStyle={layout === "side" ? "workshop" : "default"} grow={ws.dock === "bottom" ? "up" : "down"} onCustomize={() => setShowWs(true)} extra={sorted.plugins.length ? barExtra : []}
           grip={movable ? (g, first) => { const id = first && canDock ? MAIN : sorted.plugins.includes(g[0]) ? PLUGIN_SET : g[0]; return <Grip unit={{ kind: "set", id }} label={setName(id)} arr={arr} of={id === MAIN ? ".toolbar" : ".tool-group"} tools={g} docks={canDock} />; } : undefined}>
           {!paintMoved && chip}
         </Toolbar>
@@ -3338,7 +3357,7 @@ function ModelingApp() {
         {menu && scene && <ContextMenu x={menu.x} y={menu.y} close={() => setMenu(null)} items={contextItems(selectable(scene), sel, run, setSel, () => api.current?.fit(), api.current?.sectionPlane(), (id) => api.current?.editCage(id), say, { subdivide: askSubdivide, subdBox: addSubdBox, projectTexture: askProjection, positionTexture: askPosition, simplify: askSimplify, editCurve: (edge) => void api.current?.editCurve(edge) }, { ...menuActions, [SAVE_SCENE]: { run: () => void saveSceneAs(), enabled: !inLayout } }, tr)} />}
       </main>
 
-      {phoneUi && !inLayout && <PhoneDock ws={wsId} tools={sorted.bar.flat()} extra={sorted.plugins.length ? allExtra : []} tool={tool} choose={(id) => chooseTool(id as Tool)} onCustomize={() => setShowWs(true)} />}
+      {phoneUi && !inLayout && <PhoneDock ws={wsId} tools={sorted.bar.flat()} extra={sorted.plugins.length ? barExtra : []} tool={tool} choose={(id) => chooseTool(id as Tool)} onCustomize={() => setShowWs(true)} />}
       {canDock && !inLayout && <ToolDocks sets={movedSets} arr={arr} look={setLook} />}
       {movable && !inLayout && <FloatingSets sets={movedSets} arr={arr} look={setLook} docks={canDock} />}
       {movable && <ArrangeLayer arr={arr} look={setLook} docks={canDock} />}

@@ -69,6 +69,31 @@ export function paneAtPoint(layout: SplitLayout, x: number, y: number, w: number
   return 0;
 }
 
+/** One box per pane for the little pictures in the picker, on a 20 × 16 grid (the same shapes splitBoxes draws). */
+export const SPLIT_RECTS: Record<SplitLayout, [number, number, number, number][]> = {
+  one: [[1, 1, 18, 14]],
+  cols: [
+    [1, 1, 8, 14],
+    [10, 1, 8, 14],
+  ],
+  leftRows: [
+    [1, 1, 8, 6],
+    [1, 8, 8, 7],
+    [10, 1, 8, 14],
+  ],
+  rightRows: [
+    [1, 1, 8, 14],
+    [10, 1, 8, 6],
+    [10, 8, 8, 7],
+  ],
+  grid: [
+    [1, 1, 8, 6],
+    [10, 1, 8, 6],
+    [1, 8, 8, 7],
+    [10, 8, 8, 7],
+  ],
+};
+
 /** The flat views the extra panes start with, in order (the first pane is the view as it was). */
 export const STARTER_VIEWS = ["top", "front", "right", "left"] as const;
 
