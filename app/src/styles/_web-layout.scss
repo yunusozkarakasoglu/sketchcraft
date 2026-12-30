@@ -430,3 +430,13 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
 .app.has-scenes .web-tray {
   top: calc(#{$bar} + 42px);
 }
+
+/* Atölye (#atolye): the scenes bar is a row of its own under the header and the model starts below it. A real row,
+   not an overlay, so the view — and the split view's panes — can never reach up behind the header (the web layout's
+   own `.stage` spans every row, which is why this sits after it). */
+/* The stage spans every row in this layout (the model runs under the floating bars), so it is pushed down by the two
+   bars above it instead of being placed in a row of its own: the view — and the split view's panes — then start
+   below the header and the scenes bar, never behind them. */
+.app.has-scenes .stage {
+  margin-top: 86px;
+}

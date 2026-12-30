@@ -1,20 +1,7 @@
 // The Scenes bar (#atolye): a thin strip under the header, above the model, with one tab per saved scene.
 // It is in the page's flow (not over the model), so the model shortens by its height.
 
-// The bar is drawn above the model, under the header, and the model keeps clear of it (the root's
-// `has-scenes`): the stage starts 34px lower, so nothing hides behind the bar.
-.app.has-scenes .scenes-bar {
-  position: absolute;
-  top: 52px;
-  left: 0;
-  right: 0;
-  z-index: 16;
-}
 
-.app.has-scenes .stage {
-  padding-top: 34px;
-  box-sizing: border-box;
-}
 
 .scenes-bar {
   display: flex;
