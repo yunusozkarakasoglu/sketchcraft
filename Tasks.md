@@ -15,7 +15,7 @@
 | A9 | **Malzemeler** sekmesi (kütüphane + boya + dokular; Özellikler'den taşındı) | ✅ |
 | A10 | Her yüzen barlıkta **🔒 kilit / ✕ kapat / köşe boyutlandırma**; boyut = genişliğe göre sütun (dar = dikey) | ✅ |
 | A11 | Kullanıcı **Toolbars** sekmesi (oluştur/düzenle/göster-gizle/sil, ikon havuzu) | ✅ |
-| A12 | **Dock bölgeleri** (üst · sol · sağ · alt mavi alanlar) — barların bırakılabileceği yerler | ⬜ sıradaki |
+| A12 | **Dock bölgeleri** (üst · sol · sağ · alt mavi alanlar) — sürükleyince görünür, bırakınca bar oraya park eder | ✅ |
 | A13 | Grup düzenleme: satır × sütun + yatay/dikey popup'ı | ⬜ |
 | A14 | Sürüklerken **hizalama kılavuz çizgileri** + ölçü etiketi | ⬜ |
 | A15 | Kütüphane alt sekmeleri (`Modeller \| Dokular/Materyaller`) + dinamik kategoriler | ⬜ |

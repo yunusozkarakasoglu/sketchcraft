@@ -12,8 +12,8 @@
 | Malzemeler sekmesi (kütüphane + boya + dokular) | ✅ |
 | Kullanıcı Toolbars sekmesi | ✅ |
 | LLM: arka planda görev + yüzen YZ düğmesi + seçime kilitli görev | ✅ |
-| **Dock bölgeleri** (mavi alanlar: üst/sol/sağ/alt) | ⬜ sıradaki |
-| Grup düzenleme (satır × sütun, yatay/dikey) | ⬜ |
+| **Dock bölgeleri** (mavi alanlar: üst/sol/sağ/alt) | ✅ |
+| Grup düzenleme (satır × sütun, yatay/dikey) | ⬜ sıradaki |
 | Hizalama kılavuz çizgileri | ⬜ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
