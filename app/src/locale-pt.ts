@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "Informações da entidade",
   "tab.panel": "Painel lateral",
   "tab.properties": "Propriedades",
+  "tab.materials": "Materiais",
   "tab.objects": "Objetos",
   "tab.ai": "IA",
   "tab.hasSelection": "Há algo selecionado",

@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "エンティティ情報",
   "tab.panel": "サイドパネル",
   "tab.properties": "プロパティ",
+  "tab.materials": "マテリアル",
   "tab.objects": "オブジェクト",
   "tab.ai": "AI",
   "tab.hasSelection": "選択中のものがあります",

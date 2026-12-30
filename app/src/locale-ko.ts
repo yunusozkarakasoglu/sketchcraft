@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "엔터티 정보",
   "tab.panel": "측면 패널",
   "tab.properties": "속성",
+  "tab.materials": "재질",
   "tab.objects": "오브젝트",
   "tab.ai": "AI",
   "tab.hasSelection": "선택된 항목이 있음",

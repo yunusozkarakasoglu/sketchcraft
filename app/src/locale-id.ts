@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "Info entitas",
   "tab.panel": "Panel samping",
   "tab.properties": "Properti",
+  "tab.materials": "Material",
   "tab.objects": "Objek",
   "tab.ai": "AI",
   "tab.hasSelection": "Ada yang dipilih",

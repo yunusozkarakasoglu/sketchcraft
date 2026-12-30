@@ -67,6 +67,13 @@ export const RAIL_ICONS: Record<SideTab, () => ReactNode> = {
         <path d="m4 12 8 3.8 8-3.8M4 15.8l8 3.7 8-3.7" />
       </>,
     ),
+  materials: () =>
+    svg(
+      <>
+        <path d="M12 3.5c4 2.2 6 5.2 6 8.5a6 6 0 0 1-12 0c0-3.3 2-6.3 6-8.5Z" />
+        <path d="M9.5 13a2.5 2.5 0 0 0 2.5 2.5" />
+      </>,
+    ),
   toolbars: () =>
     svg(
       <>

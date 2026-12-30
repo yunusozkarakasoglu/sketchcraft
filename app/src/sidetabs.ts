@@ -2,9 +2,9 @@
 // Properties is what the Classic layout shows in its lower-right panel (Document, Style, Paint, Finish, Entity info).
 import { leftTabs, oneSidebar, type Layout, type LeftTab, type WorkspaceId } from "./workspace";
 
-export type SideTab = LeftTab | "properties" | "toolbars" | "ai";
+export type SideTab = LeftTab | "properties" | "materials" | "toolbars" | "ai";
 
-const ALL: readonly SideTab[] = ["pages", "floors", "outliner", "shapes", "library", "views", "properties", "toolbars", "ai"];
+const ALL: readonly SideTab[] = ["pages", "floors", "outliner", "shapes", "library", "views", "properties", "materials", "toolbars", "ai"];
 export const SIDE_TAB_KEY = "sketchcraft.sideTab";
 
 /** The tabs a layout shows: Vertical adds Properties to the left panel's tabs; the others keep them as they were.
@@ -13,6 +13,8 @@ export function panelTabs(ws: WorkspaceId, layout: Layout, ai = false, toolbars 
   const tabs: SideTab[] = oneSidebar(layout) ? [...leftTabs(ws), "properties"] : [...leftTabs(ws)];
   // the person's own bars (#atolye) sit beside Properties, and the AI panel stays last
   if (toolbars) tabs.push("toolbars");
+  // the materials tab (#atolye): the paint, the finishes and the material library in one place
+  if (toolbars) tabs.splice(tabs.indexOf("toolbars"), 0, "materials");
   return ai ? [...tabs, "ai"] : tabs;
 }
 

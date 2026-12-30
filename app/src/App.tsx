@@ -20,6 +20,7 @@ import { readSplit, saveSplit, type SplitLayout } from "./viewport/split";
 import { SplitGlyph } from "./splitglyph";
 import { splitButtons, viewButtons } from "./cmdbuttons";
 import { CustomBarSet, ToolbarsPanel } from "./toolbarspanel";
+import { BuiltinMaterials } from "./builtinmaterials";
 import { readBars, type CustomBar } from "./toolbarstore";
 import { groupRepairNotice, groupRepairOf } from "./grouprepair";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -560,6 +561,8 @@ function ModelingApp() {
   };
   /** View › Four Views: Top, Perspective, Front and Right (viewport/quad.ts); kept for next time */
   const [splitView, setSplitState] = useState<SplitLayout>(readSplit);
+  /** the Materials tab's search box (#atolye) */
+  const [matQ, setMatQ] = useState("");
   // the person's own bars: re-read when the Toolbars tab writes them
   const [customBarList, setCustomBarList] = useState<CustomBar[]>(() => readBars());
   useEffect(() => {
@@ -2070,7 +2073,7 @@ function ModelingApp() {
   // the Vertical layout has one sidebar: the lower-right panel becomes its Properties tab
   const merged = oneSide;
   const panelW = usePanelWidths(uiSize.panels);
-  const tabLabel = (t: SideTab) => (t === "outliner" ? tr("menu.outliner") : t === "library" ? tr("menu.library") : t === "shapes" ? tr("shapes.tab") : t === "pages" ? tr("app.pages") : t === "floors" ? tr("arch.floorsTab") : t === "properties" ? tr("tab.properties") : t === "toolbars" ? tr("tb.title") : t === "ai" ? tr("tab.ai") : tr("app.views"));
+  const tabLabel = (t: SideTab) => (t === "outliner" ? tr("menu.outliner") : t === "library" ? tr("menu.library") : t === "shapes" ? tr("shapes.tab") : t === "pages" ? tr("app.pages") : t === "floors" ? tr("arch.floorsTab") : t === "properties" ? tr("tab.properties") : t === "materials" ? tr("tab.materials") : t === "toolbars" ? tr("tb.title") : t === "ai" ? tr("tab.ai") : tr("app.views"));
   // it runs a program on the computer: not in a browser, not on a phone
   const aiOn = aiHere();
   const tabs = panelTabs(wsId, phoneUi ? "side" : layout, aiOn, !!ws.cmdSet);
@@ -2527,6 +2530,38 @@ function ModelingApp() {
     [...sel.groups, ...sel.instances],
     (k) => tr(k),
   );
+  // the Materials tab (#atolye): the paint, the finishes and textures, and the library of ready ones — moved out of
+  // Properties, where they were spread under the entity's own numbers
+  const materialsTabEl = scene ? (
+    <div className="materials-tab" data-testid="materials-tab">
+      <label className="field">
+        <input type="search" value={matQ} onChange={(e) => setMatQ(e.target.value)} placeholder={tr("builtin.search")} data-testid="materials-search" />
+      </label>
+      <details className="panel-fold" open>
+        <summary>{tr("builtin.title")}</summary>
+        <BuiltinMaterials
+          scene={selectable(scene)}
+          run={run}
+          q={matQ}
+          chosen={paintMaterial}
+          onToast={say}
+          choose={(n) => {
+            setPaintMaterial(n);
+            if (n) chooseTool(selCount ? tool : "paint");
+          }}
+        />
+      </details>
+      <details className="panel-fold" open>
+        <summary>{tr("tp.fill")}</summary>
+        {paintSwatches}
+      </details>
+      <details className="panel-fold" open>
+        <summary>{tr("tab.materials")}</summary>
+        {texturesPanel}
+      </details>
+    </div>
+  ) : null;
+
   const sideBody = (
     <>
       {layout === "web" && (
@@ -2560,6 +2595,7 @@ function ModelingApp() {
         {curTab === "properties" && inspector}
         {curTab === "ai" && <AiPanel scene={scene} sel={sel} refresh={refresh} />}
         {curTab === "toolbars" && <ToolbarsPanel arr={arr} pluginButtons={[...pluginButtons, ...splitCmds, ...viewCmds]} />}
+        {curTab === "materials" && materialsTabEl}
         {curTab === "pages" && <PagesPanel L={L} />}
         {curTab === "outliner" && outlinerEl}
         {scene && curTab === "shapes" && (

@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "Entiteitsinfo",
   "tab.panel": "Zijpaneel",
   "tab.properties": "Eigenschappen",
+  "tab.materials": "Materialen",
   "tab.objects": "Objecten",
   "tab.ai": "AI",
   "tab.hasSelection": "Er is iets geselecteerd",

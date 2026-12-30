@@ -413,3 +413,18 @@
     opacity: 0.25;
   }
 }
+
+/* The Materials tab (#atolye): a search box, then the library, the paint and the finishes, each folding away. */
+.materials-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+  overflow-y: auto;
+
+  .panel-fold > summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+}

@@ -321,6 +321,7 @@ export default {
   "menu.entityInfo": "ຂໍ້ມູນວັດຖຸ",
   "tab.panel": "ແຜງດ້ານຂ້າງ",
   "tab.properties": "ຄຸນສົມບັດ",
+  "tab.materials": "ວັດສະດຸ",
   "tab.objects": "ວັດຖຸ",
   "tab.ai": "AI",
   "tab.hasSelection": "ມີບາງຢ່າງຖືກເລືອກຢູ່",

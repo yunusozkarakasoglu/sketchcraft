@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "Öğe bilgisi",
   "tab.panel": "Yan panel",
   "tab.properties": "Özellikler",
+  "tab.materials": "Malzemeler",
   "tab.objects": "Nesneler",
   "tab.ai": "YZ",
   "tab.hasSelection": "Bir şey seçili",

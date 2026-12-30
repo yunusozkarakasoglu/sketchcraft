@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "图元信息",
   "tab.panel": "侧边面板",
   "tab.properties": "属性",
+  "tab.materials": "材质",
   "tab.objects": "对象",
   "tab.ai": "AI",
   "tab.hasSelection": "已选中对象",

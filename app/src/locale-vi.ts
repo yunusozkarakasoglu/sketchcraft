@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "Thông tin đối tượng",
   "tab.panel": "Bảng bên",
   "tab.properties": "Thuộc tính",
+  "tab.materials": "Vật liệu",
   "tab.objects": "Đối tượng",
   "tab.ai": "AI",
   "tab.hasSelection": "Đang có vật được chọn",

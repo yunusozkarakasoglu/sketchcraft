@@ -322,6 +322,7 @@ export default {
   "menu.entityInfo": "ข้อมูลเอนทิตี",
   "tab.panel": "แผงด้านข้าง",
   "tab.properties": "คุณสมบัติ",
+  "tab.materials": "วัสดุ",
   "tab.objects": "วัตถุ",
   "tab.ai": "AI",
   "tab.hasSelection": "มีบางอย่างถูกเลือกอยู่",
