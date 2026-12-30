@@ -38,6 +38,7 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 | Yan panel sekmeleri | `app/src/sidetabs.ts` (`SideTab`, `panelTabs`) + `app/src/App.tsx` (`tabLabel`, `role="tablist"`) |
 | Dikey ray | `app/src/webrail.tsx` (`text` = yazılı ray; aktif sekme ray üstünde kalır, tekrar tık = paneli kapat) + `styles/_web-layout.scss` (`.web-tray.text-rail`) |
 | Sahneler barı | `app/src/scenesbar.tsx` + `styles/_scenesbar.scss` (`.app.has-scenes`); motor `rename_view` |
+| Yüzen set denetimleri | `arranger.tsx` `FloatingSets` (her sette ad + 🔒 + ✕ + köşe tutamacı) · `arrange.ts` `hidden`/`pinned` bayrakları · kaldırılanlar Toolbars sekmesinden geri gelir |
 | Toolbar başına denetimler | `toolbarstore.ts` `w/h/locked` + `toolbarspanel.tsx` `CustomBarSet` (sağ üst 🔒/✕, sağ alt köşe boyutlandırma) |
 | Kullanıcı toolbar'ları | `app/src/toolbarstore.ts` (kalıcı, güvenli okuma) + `toolbarspanel.tsx` (liste/editor) + `App.tsx` `CustomBarSet` ile çizim; sekme `sidetabs.ts` `panelTabs(..., toolbars)` |
 | Görünüm düğmeleri / panel görünümü | `cmdbuttons.tsx` (`viewIcon`, `viewButtons`) · `Viewport.setView/fitOwners` · `split.ts` `PANE_VIEWS` (6 yön + 4 izo 45° + alt) |
@@ -68,6 +69,7 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 - `editWs({showLeft:false,showRight:false})` paneli kapatır; klasik `.no-left.no-right` kuralı ikisini birlikte ister.
 - `App.tsx`'te `split` adı **zaten** `arrange.ts`'in fonksiyonu; bölünmüş görünüm durumu bu yüzden `splitView` adında.
 - `ExtraButton.icon` **string** (data URL) ister, ReactNode değil; SVG'de `currentColor` `<img>` içinde çalışmaz.
+- Boyutlandırılan barlarda sütun sayısı **genişlikten** hesaplanır (`Math.floor((w-10)/35)`): dar bar = tek sütun (dikey), geniş bar = ızgara; `SetBody` `cols` verir, CSS `--tool-cols` kullanır.
 - `.scenes-bar` **ızgara öğesi olarak bırakılırsa** (has-scenes) otomatik yerleşimle sayfanın dibine düşer; mutlak konum + `.stage { margin-top: 86px }` doğru bileşim.
 - `panelTabs`'a yeni sekme eklerken **App.tsx'te iki çağrı** var (biri `leftTabs`, biri `tabs`); ikisi de güncellenmeli.
 - Yüzen setler yalnız `movable` iken çizilir (`pointer: fine` + genişlik > 800px) — küçük/headless pencerede görünmez.
