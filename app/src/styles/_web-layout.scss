@@ -448,4 +448,11 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
 
 .app.has-scenes .stage {
   margin-top: 86px;
+  /* the right panel is a fixed column over the view: the model gives it the room, so no pane hides behind it */
+  margin-right: var(--web-panel-default);
+}
+
+/* the panel put away (only the written rail left): the model takes that room back */
+.app.has-scenes.no-left .stage {
+  margin-right: 30px;
 }
