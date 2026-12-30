@@ -2069,7 +2069,7 @@ function ModelingApp() {
   // the Vertical layout has one sidebar: the lower-right panel becomes its Properties tab
   const merged = oneSide;
   const panelW = usePanelWidths(uiSize.panels);
-  const tabLabel = (t: SideTab) => (t === "outliner" ? tr("menu.outliner") : t === "library" ? tr("menu.library") : t === "shapes" ? tr("shapes.tab") : t === "pages" ? tr("app.pages") : t === "floors" ? tr("arch.floorsTab") : t === "properties" ? tr("tab.properties") : t === "ai" ? tr("tab.ai") : tr("app.views"));
+  const tabLabel = (t: SideTab) => (t === "outliner" ? tr("menu.outliner") : t === "library" ? tr("menu.library") : t === "shapes" ? tr("shapes.tab") : t === "pages" ? tr("app.pages") : t === "floors" ? tr("arch.floorsTab") : t === "properties" ? tr("tab.properties") : t === "toolbars" ? tr("tb.title") : t === "ai" ? tr("tab.ai") : tr("app.views"));
   // it runs a program on the computer: not in a browser, not on a phone
   const aiOn = aiHere();
   const tabs = panelTabs(wsId, phoneUi ? "side" : layout, aiOn, !!ws.cmdSet);
