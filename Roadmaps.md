@@ -13,8 +13,8 @@
 | Kullanıcı Toolbars sekmesi | ✅ |
 | LLM: arka planda görev + yüzen YZ düğmesi + seçime kilitli görev | ✅ |
 | **Dock bölgeleri** (mavi alanlar: üst/sol/sağ/alt) | ✅ |
-| Grup düzenleme (satır × sütun, yatay/dikey) | ⬜ sıradaki |
-| Hizalama kılavuz çizgileri | ⬜ |
+| Grup düzenleme (satırdaki düğme sayısı, yatay/dikey) | ✅ |
+| Hizalama kılavuz çizgileri | ⬜ sıradaki |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
