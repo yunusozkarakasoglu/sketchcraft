@@ -72,6 +72,11 @@ export function viewButtons(api: { setView: (id: string) => void; fit: () => voi
     { id: "cmd:view.left", name: name("menu.view.left"), icon: viewIcon.left(), run: go("left") },
     { id: "cmd:view.right", name: name("menu.view.right"), icon: viewIcon.right(), run: go("right") },
     { id: "cmd:view.iso", name: name("menu.view.iso"), icon: viewIcon.iso(), run: go("iso") },
+    // the four corners of the isometric ring (45° apart), as the panes' own menus offer them
+    { id: "cmd:view.iso-sw", name: name("vp.iso.sw"), icon: viewIcon.iso(), run: go("iso-sw") },
+    { id: "cmd:view.iso-se", name: name("vp.iso.se"), icon: viewIcon.iso(), run: go("iso-se") },
+    { id: "cmd:view.iso-ne", name: name("vp.iso.ne"), icon: viewIcon.iso(), run: go("iso-ne") },
+    { id: "cmd:view.iso-nw", name: name("vp.iso.nw"), icon: viewIcon.iso(), run: go("iso-nw") },
     { id: "cmd:view.fit", name: name("cmd.view.fit"), icon: viewIcon.fit(), run: () => api.fit() },
     { id: "cmd:view.focus", name: name("cmd.view.focus"), icon: viewIcon.focus(), run: () => api.fitOwners(picked) },
   ];

@@ -3015,113 +3015,117 @@ function ModelingApp() {
         </Toolbar>
         )}
 
-        <div className={`views${viewsMore ? " more" : ""}${viewsOpen ? " open" : ""}`} onWheel={wheelSideways}>
-          {/* scene tabs, one click away (SketchUp): always in the Desktop layout, in the others once there are scenes */}
-          {(layout === "desktop" || (scene?.views.length ?? 0) > 0) && (
-            <>
-              {scene?.views.map((v) => (
-                <button key={v.name} ref={v.name === savedScene?.name ? savedTab : undefined} className={`su-scene${v.name === savedScene?.name ? " saved" : ""}`} onClick={() => void showView(v)} title={tr("app.gotoView").replace("{name}", () => String(v.name))}>
-                  {v.name}
+        {/* Atölye (#atolye): this bar is not drawn — its scene tabs live in the Scenes bar and the same views are
+            buttons in the floating views toolbar; the wide row would only sit over the model */}
+        {!ws.cmdSet && (
+          <div className={`views${viewsMore ? " more" : ""}${viewsOpen ? " open" : ""}`} onWheel={wheelSideways}>
+            {/* scene tabs, one click away (SketchUp): always in the Desktop layout, in the others once there are scenes */}
+            {(layout === "desktop" || (scene?.views.length ?? 0) > 0) && (
+              <>
+                {scene?.views.map((v) => (
+                  <button key={v.name} ref={v.name === savedScene?.name ? savedTab : undefined} className={`su-scene${v.name === savedScene?.name ? " saved" : ""}`} onClick={() => void showView(v)} title={tr("app.gotoView").replace("{name}", () => String(v.name))}>
+                    {v.name}
+                  </button>
+                ))}
+                <button className="su-scene-add" onClick={() => menuCtx.showTab("views")} title={tr("app.scenesTip")} aria-label={tr("classictray.scenes")}>
+                  +
                 </button>
-              ))}
-              <button className="su-scene-add" onClick={() => menuCtx.showTab("views")} title={tr("app.scenesTip")} aria-label={tr("classictray.scenes")}>
-                +
-              </button>
-              <span className="vsep" />
-            </>
-          )}
-          {(["iso", "top", "front", "right"] as const).map((v) => (
-            <button key={v} onClick={() => api.current?.view(v)}>
-              {tr(`app.v.${v}`)}
-            </button>
-          ))}
-          <button onClick={() => api.current?.fit()} title={tr("app.fitTip")}>
-            {tr("app.v.fit")}
-          </button>
-          <button onClick={() => api.current?.previousView()} title={tr("app.prevTip")} aria-label={tr("menu.prevView")}>
-            ‹
-          </button>
-          <button onClick={() => api.current?.nextView()} title={tr("app.nextTip")} aria-label={tr("menu.nextView")}>
-            ›
-          </button>
-          {/* split view (#atolye): the layout picker — the whole view, or two, three or four panes */}
-          <span className="seg split-pick" role="radiogroup" aria-label={tr("menu.splitView")}>
-            {(["one", "cols", "leftRows", "rightRows", "grid"] as const).map((l) => (
-              <button key={l} role="radio" aria-checked={splitView === l} className={splitView === l ? "on" : ""} title={tr(`menu.split.${l}`)} aria-label={tr(`menu.split.${l}`)} onClick={() => setSplitView(l)} data-testid={`split-${l}`}>
-                <SplitGlyph layout={l} />
+                <span className="vsep" />
+              </>
+            )}
+            {(["iso", "top", "front", "right"] as const).map((v) => (
+              <button key={v} onClick={() => api.current?.view(v)}>
+                {tr(`app.v.${v}`)}
               </button>
             ))}
-          </span>
-          <span className="vsep" />
-          {/* on a narrow model view these fold behind ⋯ (they're in the View and Camera menus too), so the bar stays one row, #226 */}
-          <button className={`views-more${viewsMore ? " on" : ""}`} aria-expanded={viewsMore} title={viewsMore ? tr("app.fewerTip") : tr("app.moreTip")} onClick={() => setViewsMore((v) => !v)}>
-            ⋯
-          </button>
-          <span className="view-toggles">
-          {(
-            [
-              ["xray", tr("app.t.xray")],
-              ["backEdges", tr("menu.backEdges")],
-              ["shadows", tr("menu.shadows")],
-              ...(liveAvailable() ? ([["live", tr("app.t.live")]] as [keyof Styles, string][]) : []),
-              ["edges", tr("menu.edges")],
-              ["parallel", tr("app.t.parallel")],
-              ["notes", tr("app.t.notes")],
-              ["help", tr("menu.help")],
-            ] as [keyof Styles, string][]
-          ).map(([k, label]) => (
-            <button
-              key={k}
-              className={(k === "notes" || k === "help" ? styles[k] !== false : styles[k]) ? "on" : ""}
-              title={k === "notes" ? tr("app.t.notesTip") : k === "help" ? tr("app.t.helpTip") : undefined}
-              onClick={() => setStyles((s) => ({ ...s, [k]: k === "notes" || k === "help" ? s[k] === false : !s[k] }))}
-            >
-              {label}
+            <button onClick={() => api.current?.fit()} title={tr("app.fitTip")}>
+              {tr("app.v.fit")}
             </button>
-          ))}
-          <button className={padUi.open ? "on" : ""} aria-pressed={padUi.open} title={tr("pad.tip")} onClick={() => setPadOpen(!padUi.open)} data-testid="pad-toggle">
-            {tr("pad.short")}
-          </button>
-          </span>
-          {scene && (scene.activeGroup != null || scene.editing != null) && (
-            <button className={styles.hideRest ? "on" : ""} title={tr("app.hideRestTip")} onClick={() => setStyles((s) => ({ ...s, hideRest: !s.hideRest }))}>
-              {tr("app.hideRest")}
+            <button onClick={() => api.current?.previousView()} title={tr("app.prevTip")} aria-label={tr("menu.prevView")}>
+              ‹
             </button>
-          )}
-          {!section && (
-            <button
-              onClick={() => {
-                api.current?.planCut(1.22);
-                api.current?.view("top");
-              }}
-              title={tr("app.planTip")}
-            >
-              {tr("app.plan")}
+            <button onClick={() => api.current?.nextView()} title={tr("app.nextTip")} aria-label={tr("menu.nextView")}>
+              ›
             </button>
-          )}
-          {section && (
-            <span className="section-ctl">
-              {floorPlanCut && <span className="section-what">{tr("app.floorPlanCutAt")}</span>}
-              <SectionHeight api={api} units={scene?.units || "m"} tick={sectionTick} />
-              <button title={tr("app.cutUp")} onClick={() => api.current?.moveSection(-0.3048)}>
-                ▲
-              </button>
-              <button title={tr("app.cutDown")} onClick={() => api.current?.moveSection(0.3048)}>
-                ▼
-              </button>
-              <button
-                className="on"
-                onClick={() => {
-                  api.current?.clearSection();
-                  setSection(false);
-                }}
-                title={floorPlanCut ? tr("app.removePlanCut") : tr("app.removeSection")}
-              >
-                {floorPlanCut ? tr("app.floorPlanX") : tr("app.sectionX")}
-              </button>
+            {/* split view (#atolye): the layout picker — the whole view, or two, three or four panes */}
+            <span className="seg split-pick" role="radiogroup" aria-label={tr("menu.splitView")}>
+              {(["one", "cols", "leftRows", "rightRows", "grid"] as const).map((l) => (
+                <button key={l} role="radio" aria-checked={splitView === l} className={splitView === l ? "on" : ""} title={tr(`menu.split.${l}`)} aria-label={tr(`menu.split.${l}`)} onClick={() => setSplitView(l)} data-testid={`split-${l}`}>
+                  <SplitGlyph layout={l} />
+                </button>
+              ))}
             </span>
-          )}
-        </div>
+            <span className="vsep" />
+            {/* on a narrow model view these fold behind ⋯ (they're in the View and Camera menus too), so the bar stays one row, #226 */}
+            <button className={`views-more${viewsMore ? " on" : ""}`} aria-expanded={viewsMore} title={viewsMore ? tr("app.fewerTip") : tr("app.moreTip")} onClick={() => setViewsMore((v) => !v)}>
+              ⋯
+            </button>
+            <span className="view-toggles">
+            {(
+              [
+                ["xray", tr("app.t.xray")],
+                ["backEdges", tr("menu.backEdges")],
+                ["shadows", tr("menu.shadows")],
+                ...(liveAvailable() ? ([["live", tr("app.t.live")]] as [keyof Styles, string][]) : []),
+                ["edges", tr("menu.edges")],
+                ["parallel", tr("app.t.parallel")],
+                ["notes", tr("app.t.notes")],
+                ["help", tr("menu.help")],
+              ] as [keyof Styles, string][]
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                className={(k === "notes" || k === "help" ? styles[k] !== false : styles[k]) ? "on" : ""}
+                title={k === "notes" ? tr("app.t.notesTip") : k === "help" ? tr("app.t.helpTip") : undefined}
+                onClick={() => setStyles((s) => ({ ...s, [k]: k === "notes" || k === "help" ? s[k] === false : !s[k] }))}
+              >
+                {label}
+              </button>
+            ))}
+            <button className={padUi.open ? "on" : ""} aria-pressed={padUi.open} title={tr("pad.tip")} onClick={() => setPadOpen(!padUi.open)} data-testid="pad-toggle">
+              {tr("pad.short")}
+            </button>
+            </span>
+            {scene && (scene.activeGroup != null || scene.editing != null) && (
+              <button className={styles.hideRest ? "on" : ""} title={tr("app.hideRestTip")} onClick={() => setStyles((s) => ({ ...s, hideRest: !s.hideRest }))}>
+                {tr("app.hideRest")}
+              </button>
+            )}
+            {!section && (
+              <button
+                onClick={() => {
+                  api.current?.planCut(1.22);
+                  api.current?.view("top");
+                }}
+                title={tr("app.planTip")}
+              >
+                {tr("app.plan")}
+              </button>
+            )}
+            {section && (
+              <span className="section-ctl">
+                {floorPlanCut && <span className="section-what">{tr("app.floorPlanCutAt")}</span>}
+                <SectionHeight api={api} units={scene?.units || "m"} tick={sectionTick} />
+                <button title={tr("app.cutUp")} onClick={() => api.current?.moveSection(-0.3048)}>
+                  ▲
+                </button>
+                <button title={tr("app.cutDown")} onClick={() => api.current?.moveSection(0.3048)}>
+                  ▼
+                </button>
+                <button
+                  className="on"
+                  onClick={() => {
+                    api.current?.clearSection();
+                    setSection(false);
+                  }}
+                  title={floorPlanCut ? tr("app.removePlanCut") : tr("app.removeSection")}
+                >
+                  {floorPlanCut ? tr("app.floorPlanX") : tr("app.sectionX")}
+                </button>
+              </span>
+            )}
+          </div>
+        )}
 
         <form
           className={`measure${tool === "select" && !typed ? " idle" : ""}`}
