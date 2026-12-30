@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "处理 {name}",
   "ai.input": "要改什么？",
   "ai.placeholder": "改成 5 米长、深绿色",
+  "ai.queued": "排队中",
+  "ai.fab": "询问 AI",
   "ai.provider": "提供商",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

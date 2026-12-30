@@ -646,7 +646,8 @@ export const aiTest = (): Promise<{ ok: boolean; model?: string; text?: string; 
   inTauri ? invoke("ai_test") : http("/ai/test", {});
 
 /** One ask: the model is given the three MCP tools and its calls run on this model (the agent rules apply). */
-export const aiAsk = (ask: string): Promise<AiReply> => (inTauri ? invoke<AiReply>("ai_ask", { ask }) : http<AiReply>("/ai/ask", { ask }));
+export const aiAsk = (ask: string, only: number[] = []): Promise<AiReply> =>
+  inTauri ? invoke<AiReply>("ai_ask", { ask, only }) : http<AiReply>("/ai/ask", { ask, only });
 
 /** The provider the AI tab uses: the person's own program (Claude Code), or an OpenAI-compatible API. */
 export type AiProvider = "claude" | "api";

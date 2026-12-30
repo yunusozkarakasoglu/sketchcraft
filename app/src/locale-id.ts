@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "Kerjakan {name}",
   "ai.input": "Apa yang perlu diubah?",
   "ai.placeholder": "Jadikan panjangnya 5 m dan hijau tua",
+  "ai.queued": "Dalam antrean",
+  "ai.fab": "Tanya AI",
   "ai.provider": "Penyedia",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

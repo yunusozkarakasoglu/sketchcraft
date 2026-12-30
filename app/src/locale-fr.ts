@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "Travailler sur {name}",
   "ai.input": "Que faut-il changer ?",
   "ai.placeholder": "Fais-le 5 m de long et vert foncé",
+  "ai.queued": "En attente",
+  "ai.fab": "Demander à l'IA",
   "ai.provider": "Fournisseur",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

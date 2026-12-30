@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "{name} 작업하기",
   "ai.input": "무엇을 바꿀까요?",
   "ai.placeholder": "길이를 5 m로 하고 짙은 녹색으로 바꿔 줘",
+  "ai.queued": "대기 중",
+  "ai.fab": "AI에게 요청",
   "ai.provider": "제공자",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

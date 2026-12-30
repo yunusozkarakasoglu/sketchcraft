@@ -1379,6 +1379,8 @@ export default {
   "ai.pin": "ເຮັດວຽກກັບ {name}",
   "ai.input": "ຕ້ອງການປ່ຽນຫຍັງ?",
   "ai.placeholder": "ເຮັດໃຫ້ຍາວ 5 ມ ແລະ ເປັນສີຂຽວເຂັ້ມ",
+  "ai.queued": "ລໍຖ້າຄິວ",
+  "ai.fab": "ຖາມ AI",
   "ai.provider": "ຜູ້ໃຫ້ບໍລິການ",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

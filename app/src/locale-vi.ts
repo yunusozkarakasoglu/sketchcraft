@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "Làm việc với {name}",
   "ai.input": "Cần thay đổi gì?",
   "ai.placeholder": "Làm nó dài 5 m và màu xanh lá đậm",
+  "ai.queued": "Đang chờ",
+  "ai.fab": "Hỏi AI",
   "ai.provider": "Nhà cung cấp",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

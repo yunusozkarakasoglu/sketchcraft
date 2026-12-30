@@ -1,9 +1,11 @@
 // The AI tab's other provider (#ai): an OpenAI-compatible API instead of the person's own Claude Code.
-// The work happens in Rust (core/src/ai.rs); this is the box, the steps it took and the answer.
+// The work happens in Rust (core/src/ai.rs) and the running turn is kept OUTSIDE this panel (aichatstore.ts), so
+// opening another tab — or another panel — never cancels an answer that was asked for (#atolye).
 import { useEffect, useState } from "react";
-import { aiAsk, aiConfig, aiProvider, setAiProvider, type AiConfig, type AiProvider, type AiStep } from "./engine";
-import { useLocale } from "./locale";
+import { aiConfig, aiProvider, setAiProvider, type AiConfig, type AiProvider } from "./engine";
+import { aiClear, aiQueued, aiStart, useAiTask } from "./aichatstore";
 import { AiConnection } from "./aiconnection";
+import { useLocale } from "./locale";
 
 /** Claude Code (a program on this computer) or an API (a key and an address, in Settings › AI). */
 export function AiProviderSwitch({ value, onChange }: { value: AiProvider; onChange: (p: AiProvider) => void }) {
@@ -23,37 +25,37 @@ export function AiProviderSwitch({ value, onChange }: { value: AiProvider; onCha
   );
 }
 
-export function ApiChat({ refresh }: { refresh: () => Promise<void> }) {
+/** What is picked, as ids the engine can hold a task to (groups and components: a face alone has no id of its own). */
+export interface AiPins {
+  ids: number[];
+  names: string[];
+}
+
+export function ApiChat({ refresh, pins }: { refresh: () => Promise<void>; pins?: AiPins }) {
   const { t } = useLocale();
+  const task = useAiTask();
   const [config, setConfig] = useState<AiConfig | null>(null);
   const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
-  const [steps, setSteps] = useState<AiStep[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const busy = task?.state === "working";
+  const only = pins?.ids ?? [];
 
   useEffect(() => {
     void aiConfig().then(setConfig, () => setConfig(null));
   }, []);
 
+  // a finished answer changes the model: bring the view up to date wherever the panel is
+  useEffect(() => {
+    const done = () => void refresh();
+    window.addEventListener("sketchcraft:ai-model", done);
+    return () => window.removeEventListener("sketchcraft:ai-model", done);
+  }, [refresh]);
+
   const ask = async () => {
     if (!draft.trim() || busy) return;
-    setBusy(true);
-    setError(null);
-    setSaid(null);
-    setSteps([]);
-    try {
-      const r = await aiAsk(draft.trim());
-      setSteps(r.steps ?? []);
-      if (r.ok) setSaid(r.text ?? "");
-      else setError(r.error ?? t("ai.failed"));
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setBusy(false);
-      setDraft("");
-      await refresh();
-    }
+    const text = draft.trim();
+    setDraft("");
+    await aiStart(text, only);
+    await refresh();
   };
 
   return (
@@ -65,20 +67,38 @@ export function ApiChat({ refresh }: { refresh: () => Promise<void> }) {
         <div className="ai-who">
           <i className={`ai-dot${busy ? "" : " on"}`} />
           <b>{config.model}</b>
-          <span className="muted">{busy ? t("ai.working") : t("ai.ready")}</span>
+          <span className="muted">{busy ? t("ai.working") : aiQueued() ? t("ai.queued") : t("ai.ready")}</span>
         </div>
       )}
-      {steps.length > 0 && (
-        <ol className="ai-steps" data-testid="ai-api-steps">
-          {steps.map((s, i) => (
-            <li key={i} className={s.failed ? "bad" : ""}>
-              <code>{s.tool}</code> <span className="muted">{s.arguments}</span>
-            </li>
-          ))}
-        </ol>
+      {pins && pins.ids.length > 0 && (
+        <div className="ai-pins">
+          <span className="ai-chip" data-testid="ai-pins">
+            <b>{pins.names.slice(0, 3).join(", ") || t("ai.unnamed")}</b>
+            <small>{t("ai.onlyThis")}</small>
+          </span>
+        </div>
       )}
-      {said != null && <p className="ai-said" data-testid="ai-api-said">{said}</p>}
-      {error && <p className="ai-bad" data-testid="ai-api-error">{error}</p>}
+      {task && task.state !== "done" && (
+        <>
+          {task.steps.length > 0 && (
+            <ol className="ai-steps" data-testid="ai-api-steps">
+              {task.steps.map((s, i) => (
+                <li key={i} className={s.failed ? "bad" : ""}>
+                  <code>{s.tool}</code> <span className="muted">{s.arguments}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {task.state === "working" && <p className="muted small">{t("ai.working")} · “{task.ask}”</p>}
+          {task.state === "failed" && <p className="ai-bad" data-testid="ai-api-error">{task.error}</p>}
+        </>
+      )}
+      {task?.state === "done" && task.said && <p className="ai-said" data-testid="ai-api-said">{task.said}</p>}
+      {task && task.state !== "working" && (
+        <button className="btn small ghost" onClick={aiClear} data-testid="ai-api-clear">
+          {t("ai.new")}
+        </button>
+      )}
       <form
         className="ai-ask"
         onSubmit={(e) => {

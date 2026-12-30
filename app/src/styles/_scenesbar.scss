@@ -363,3 +363,53 @@
     white-space: nowrap;
   }
 }
+
+/* The AI's floating button (#atolye): always reachable, and lit while an answer is being worked out, wherever the
+   person is in the app. */
+.ai-fab {
+  position: absolute;
+  right: calc(24px + var(--right-w, 0px));
+  bottom: 44px;
+  z-index: 18;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 4px 14px rgba(20, 24, 40, 0.22);
+  color: var(--accent-ink);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--accent-soft);
+  }
+
+  &.busy {
+    box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(20, 24, 40, 0.22);
+  }
+}
+
+.ai-fab-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: ai-fab-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes ai-fab-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}

@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "ทำงานกับ {name}",
   "ai.input": "ต้องการเปลี่ยนอะไร",
   "ai.placeholder": "ทำให้ยาว 5 ม. และเป็นสีเขียวเข้ม",
+  "ai.queued": "อยู่ในคิว",
+  "ai.fab": "ถาม AI",
   "ai.provider": "ผู้ให้บริการ",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

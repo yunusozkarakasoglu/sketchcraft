@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "{name} üzerinde çalış",
   "ai.input": "Ne değişsin?",
   "ai.placeholder": "5 m uzunluğunda ve koyu yeşil yap",
+  "ai.queued": "Sırada",
+  "ai.fab": "Yapay zekâya sor",
   "ai.provider": "Sağlayıcı",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

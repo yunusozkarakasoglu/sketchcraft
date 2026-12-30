@@ -272,11 +272,18 @@ fn reply_text(v: &Value) -> (String, bool) {
 /// One step of the answer (a tool call) is one undo step, the way an MCP agent's call is; a call the agent
 /// rules refuse changes nothing and is reported back to the model so it can try another way.
 pub fn ask(live: &mut Live, caller: &Caller, question: &str) -> Result<Value> {
+    ask_pinned(live, caller, question, &[])
+}
+
+/// The same ask, held to `only` (the person's selection): anything else it touches is taken back whole, the way an
+/// MCP agent's `--only` works — so "make this wider" can be aimed at what is picked (agentscope.rs).
+pub fn ask_pinned(live: &mut Live, caller: &Caller, question: &str, only: &[u64]) -> Result<Value> {
     let s = load();
     let Some(key) = key_of(&s) else {
         bail!("no API key yet: Settings › AI ({})", settings_path().display());
     };
     let tools = openai_tools();
+    let limits = crate::mcp::Limited::new(crate::agentscope::Limits { only: only.iter().copied().map(|i| i as crate::model::Id).collect(), ..Default::default() }, &live.engine.model);
     let mut messages = vec![json!({"role": "system", "content": system_prompt()}), json!({"role": "user", "content": question})];
     let mut steps: Vec<Value> = Vec::new();
     for turn in 0..MAX_TURNS {
@@ -301,7 +308,7 @@ pub fn ask(live: &mut Live, caller: &Caller, question: &str) -> Result<Value> {
                 true => ("the call had no tool name".to_string(), true),
                 false => {
                     let params = json!({"name": name, "arguments": args});
-                    let r = crate::mcp::handle_tool_call(live, caller, &params);
+                    let r = if only.is_empty() { crate::mcp::handle_tool_call(live, caller, &params) } else { crate::mcp::handle_limited_call(live, caller, &params, &limits) };
                     let (t, was) = reply_text(&r);
                     steps.push(json!({"tool": name, "arguments": args_text, "reply": t.chars().take(4000).collect::<String>(), "failed": was}));
                     (t, was)

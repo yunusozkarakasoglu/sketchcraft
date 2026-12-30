@@ -237,13 +237,14 @@ pub fn serve_with(mut live: Live, opts: Options) -> anyhow::Result<()> {
                     crate::ai::update(&body).unwrap_or_else(|e| json!({"ok": false, "error": e.to_string()}))
                 } else {
                     let ask = body["ask"].as_str().unwrap_or("").trim().to_string();
+                    let only: Vec<u64> = body["only"].as_array().map(|a| a.iter().filter_map(|v| v.as_u64()).collect()).unwrap_or_default();
                     if ask.is_empty() {
                         json!({"ok": false, "error": "ask is empty"})
                     } else {
                         // an agent's limits (a workspace folder, deletions refused): the same rules MCP agents get
                         let folder = live.doc.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| std::path::PathBuf::from("."));
                         let agent = Caller::Mcp(crate::policy::Workspace::at(&folder));
-                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::ai::ask(&mut live, &agent, &ask)))
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::ai::ask_pinned(&mut live, &agent, &ask, &only)))
                             .unwrap_or_else(|_| Ok(json!({"ok": false, "error": "the AI call hit a bug"})))
                             .unwrap_or_else(|e| json!({"ok": false, "error": e.to_string()}))
                     }

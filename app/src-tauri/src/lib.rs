@@ -184,14 +184,14 @@ fn ai_test() -> Value {
 /// waits minutes like `agent_ask` and runs on a thread of its own, holding no lock between turns.
 #[cfg(desktop)]
 #[tauri::command]
-async fn ai_ask(app: tauri::AppHandle, ask: String) -> Value {
+async fn ai_ask(app: tauri::AppHandle, ask: String, only: Vec<u64>) -> Value {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<App>();
         let mut live = engine(&state);
         live.flush_deferred();
         let folder = live.doc.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| std::path::PathBuf::from("."));
         let caller = sketchcraft::policy::Caller::Mcp(sketchcraft::policy::Workspace::at(&folder));
-        match sketchcraft::ai::ask(&mut live, &caller, &ask) {
+        match sketchcraft::ai::ask_pinned(&mut live, &caller, &ask, &only) {
             Ok(v) => v,
             Err(e) => serde_json::json!({"ok": false, "error": e.to_string()}),
         }

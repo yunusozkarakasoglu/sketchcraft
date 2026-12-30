@@ -102,7 +102,7 @@ export function AiPanel({ scene, sel, refresh }: { scene: Scene | null; sel: Sel
     return (
       <div className="ai" data-testid="ai-panel">
         {head}
-        <ApiChat refresh={refresh} />
+        <ApiChat refresh={refresh} pins={{ ids: [...sel.groups, ...sel.instances], names: pinsOf(scene, sel).map((p) => p.name) }} />
       </div>
     );
   if (!agents) return null;

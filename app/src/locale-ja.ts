@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "{name} で作業する",
   "ai.input": "何を変えますか？",
   "ai.placeholder": "長さ 5 m、濃い緑にして",
+  "ai.queued": "待機中",
+  "ai.fab": "AIに依頼",
   "ai.provider": "プロバイダー",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

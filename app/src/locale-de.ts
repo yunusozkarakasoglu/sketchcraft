@@ -1380,6 +1380,8 @@ export default {
   "ai.pin": "An {name} arbeiten",
   "ai.input": "Was soll sich ändern?",
   "ai.placeholder": "Mach es 5 m lang und dunkelgrün",
+  "ai.queued": "In der Warteschlange",
+  "ai.fab": "Die KI fragen",
   "ai.provider": "Anbieter",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",

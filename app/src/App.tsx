@@ -101,6 +101,7 @@ import { PROFILE_IDS, railingCommand, railingSummary, sweepCommand, sweepSummary
 import { AssemblyOptions } from "./assemblyui";
 import { PRESET_NAME_KEY, STYLE_KEY, STYLE_PRESETS, chosenStyle, presetOf, readChosenStyle, startingStyles, styleForModel } from "./styledefaults";
 import { aiHere, AiPanel } from "./aipanel";
+import { useAiTask } from "./aichatstore";
 import { groupCommand } from "./holes";
 import { groundCommand, lineupIds } from "./lineup";
 import { ShapesPanel } from "./shapespanel";
@@ -2078,6 +2079,9 @@ function ModelingApp() {
   const trayLeft = trayShown(layout, tray) && !inLayout && !phoneUi;
   const showSide = phoneUi ? drawer : !trayLeft && (ws.showLeft || (merged && ws.showRight));
   // the top-bar AI button: show the side panel on its AI tab
+  // the AI's own floating button (#atolye): a task asked for goes on while the person works elsewhere
+  const aiTask = useAiTask();
+  const aiBusy = aiTask?.state === "working";
   const openAi = () => {
     // the Classic tray takes the side panel's place: put it away, or the AI tab is picked in a panel that can't show
     if (trayLeft) setTray(false);
@@ -2504,6 +2508,18 @@ function ModelingApp() {
   const partsOnly = sel.faces.length + sel.edges.length > 0 && sel.groups.length + sel.instances.length === 0;
   const inspector = channelEl && !partsOnly ? channelEl : oldInspector;
 
+  useEffect(() => {
+    const done = (e: Event) => {
+      const d = (e as CustomEvent<{ state: string; said?: string; error?: string }>).detail;
+      void refresh();
+      if (d.state === "done" && d.said) say(d.said);
+      else if (d.state === "failed") say(d.error || tr("ai.failed"), true);
+    };
+    window.addEventListener("sketchcraft:ai-done", done);
+    return () => window.removeEventListener("sketchcraft:ai-done", done);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refresh]);
+
   const splitCmds = splitButtons(splitView, setSplitView, (l) => tr(`menu.split.${l}`));
   // the views bar: six sides, iso, fit-all and focus-the-selection, as buttons that can be moved anywhere
   const viewCmds = viewButtons(
@@ -2815,6 +2831,16 @@ function ModelingApp() {
           onRename={(from, to) => run({ cmd: "rename_view", from, to })}
           onDelete={(name) => run({ cmd: "delete_view", name }).then(() => undefined)}
         />
+      )}
+
+      {aiHere() && (
+        <button className={`ai-fab${aiBusy ? " busy" : ""}`} onClick={() => openAi()} title={tr("ai.fab")} aria-label={tr("ai.fab")} data-testid="ai-fab">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 4.5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6Z" />
+            <path d="M18 3.5v3M16.5 5h3" />
+          </svg>
+          {aiBusy && <i className="ai-fab-dot" aria-hidden="true" />}
+        </button>
       )}
 
       <main

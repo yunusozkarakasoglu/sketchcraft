@@ -1379,6 +1379,8 @@ export default {
   "ai.pin": "Work on {name}",
   "ai.input": "What should change?",
   "ai.placeholder": "Make it 5 m long and dark green",
+  "ai.queued": "Queued",
+  "ai.fab": "Ask the AI",
   "ai.provider": "Provider",
   "ai.providerClaude": "Claude Code",
   "ai.providerApi": "API",
