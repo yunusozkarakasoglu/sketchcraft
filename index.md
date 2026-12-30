@@ -38,6 +38,7 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 | Yan panel sekmeleri | `app/src/sidetabs.ts` (`SideTab`, `panelTabs`) + `app/src/App.tsx` (`tabLabel`, `role="tablist"`) |
 | Dikey ray | `app/src/webrail.tsx` (`text` = yazılı ray; aktif sekme ray üstünde kalır, tekrar tık = paneli kapat) + `styles/_web-layout.scss` (`.web-tray.text-rail`) |
 | Sahneler barı | `app/src/scenesbar.tsx` + `styles/_scenesbar.scss` (`.app.has-scenes`); motor `rename_view` |
+| Toolbar başına denetimler | `toolbarstore.ts` `w/h/locked` + `toolbarspanel.tsx` `CustomBarSet` (sağ üst 🔒/✕, sağ alt köşe boyutlandırma) |
 | Kullanıcı toolbar'ları | `app/src/toolbarstore.ts` (kalıcı, güvenli okuma) + `toolbarspanel.tsx` (liste/editor) + `App.tsx` `CustomBarSet` ile çizim; sekme `sidetabs.ts` `panelTabs(..., toolbars)` |
 | Görünüm düğmeleri / panel görünümü | `cmdbuttons.tsx` (`viewIcon`, `viewButtons`) · `Viewport.setView/fitOwners` · `split.ts` `PANE_VIEWS` (6 yön + 4 izo 45° + alt) |
 | Komut düğmeleri (barlarda) | `app/src/cmdbuttons.tsx` — `ExtraButton` kimlikleriyle (`cmd:split.*`), SVG **veri URL** ikon; `setExtraButtons` ile kaydedilir, set olarak yüzer (`atolye-views`) |
