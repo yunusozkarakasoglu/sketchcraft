@@ -18,7 +18,9 @@ import { cleanLabel, cleanText } from "./pluginclean";
 import { glideOn, setGlide as saveGlide } from "./glide";
 import { readSplit, saveSplit, type SplitLayout } from "./viewport/split";
 import { SplitGlyph } from "./splitglyph";
-import { splitButtons } from "./cmdbuttons";
+import { splitButtons, viewButtons } from "./cmdbuttons";
+import { CustomBarSet, ToolbarsPanel } from "./toolbarspanel";
+import { readBars, type CustomBar } from "./toolbarstore";
 import { groupRepairNotice, groupRepairOf } from "./grouprepair";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClassicTray } from "./classictray";
@@ -125,6 +127,8 @@ import { isMoved, MAIN, PLUGIN_SET, split, tracks, type Edge } from "./arrange";
 
 /** the set the Atölye command buttons live in (#atolye) */
 const VIEWS_SET = "atolye-views";
+/** the set the view buttons live in (#atolye) */
+const CAMERA_SET = "atolye-views-bar";
 import { loadPlugins, PluginFormDialog, PluginResultDialog, PluginsDialog, type Plugin, type PluginsTab } from "./plugins";
 import { usePlugins } from "./useplugins";
 import { WarehouseDialog } from "./warehouseui";
@@ -555,6 +559,17 @@ function ModelingApp() {
   };
   /** View › Four Views: Top, Perspective, Front and Right (viewport/quad.ts); kept for next time */
   const [splitView, setSplitState] = useState<SplitLayout>(readSplit);
+  // the person's own bars: re-read when the Toolbars tab writes them
+  const [customBarList, setCustomBarList] = useState<CustomBar[]>(() => readBars());
+  useEffect(() => {
+    const reread = () => setCustomBarList(readBars());
+    window.addEventListener("storage", reread);
+    window.addEventListener("sketchcraft:bars", reread);
+    return () => {
+      window.removeEventListener("storage", reread);
+      window.removeEventListener("sketchcraft:bars", reread);
+    };
+  }, []);
   const setSplitView = (l: SplitLayout) => {
     setSplitState(l);
     saveSplit(l);
@@ -2489,6 +2504,13 @@ function ModelingApp() {
   const partsOnly = sel.faces.length + sel.edges.length > 0 && sel.groups.length + sel.instances.length === 0;
   const inspector = channelEl && !partsOnly ? channelEl : oldInspector;
 
+  const splitCmds = splitButtons(splitView, setSplitView, (l) => tr(`menu.split.${l}`));
+  // the views bar: six sides, iso, fit-all and focus-the-selection, as buttons that can be moved anywhere
+  const viewCmds = viewButtons(
+    { setView: (id) => api.current?.setView(id), fit: () => api.current?.fit(), fitOwners: (ids) => api.current?.fitOwners(ids) },
+    [...sel.groups, ...sel.instances],
+    (k) => tr(k),
+  );
   const sideBody = (
     <>
       {layout === "web" && (
@@ -2521,6 +2543,7 @@ function ModelingApp() {
       <div id="side-tabpanel" role="tabpanel" aria-labelledby={`side-tab-${curTab}`} className={curTab === "properties" ? "inspector-body" : curTab === "ai" ? "section grow ai-tab" : "section grow"}>
         {curTab === "properties" && inspector}
         {curTab === "ai" && <AiPanel scene={scene} sel={sel} refresh={refresh} />}
+        {curTab === "toolbars" && <ToolbarsPanel arr={arr} pluginButtons={[...pluginButtons, ...splitCmds, ...viewCmds]} />}
         {curTab === "pages" && <PagesPanel L={L} />}
         {curTab === "outliner" && outlinerEl}
         {scene && curTab === "shapes" && (
@@ -2583,11 +2606,10 @@ function ModelingApp() {
   // ---- what was moved (#627)
   // the split view's arrangements as bar buttons (#atolye): the same pictures as the view bar's picker, but these can
   // be dragged into a set of their own and kept wherever the person wants them
-  const splitCmds = splitButtons(splitView, setSplitView, (l) => tr(`menu.split.${l}`));
   const barExtra = animateWs ? [...pluginButtons, ...animShelf] : pluginButtons;
   // every command button has to be registered for its id to draw and run, but the split view's own live in a set
   // of their own (below), not a second time on the main bar
-  setExtraButtons([...barExtra, ...splitCmds]);
+  setExtraButtons([...barExtra, ...splitCmds, ...viewCmds]);
   // the Web layout's panels are its own floating cards, and its model runs under everything: its tool sets can float, not dock
   const canDock = movable && layout !== "web";
   const sorted = split(ws.tools, barExtra.map((b) => b.id), arr.a);
@@ -2602,7 +2624,26 @@ function ModelingApp() {
         },
       ]
     : [];
-  const movedSets = [...sorted.sets, ...cmdSet, ...(barPlace ? [{ id: MAIN, tools: sorted.bar[0] ?? [], groups: sorted.plugins.length ? [...sorted.bar, sorted.plugins] : sorted.bar, place: barPlace }] : [])];
+  // the views bar floats above the split view's set until it is dragged elsewhere
+  const camSet = ws.cmdSet
+    ? [
+        {
+          id: CAMERA_SET,
+          tools: viewCmds.map((b) => b.id),
+          place: arr.a.sets[CAMERA_SET] ?? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth * 0.42)), y: Math.max(96, window.innerHeight - 210) },
+        },
+      ]
+    : [];
+  // the person's own bars (Toolbars tab): drawn as tool sets, where the arrangement store last left them
+  const customBars = customBarList.filter((b) => b.shown && b.groups.some((g) => g.length));
+  const customSets = customBars.map((b, i) => ({
+    id: b.id,
+    bar: b,
+    tools: b.groups.flat(),
+    groups: b.groups,
+    place: arr.a.sets[b.id] ?? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth * 0.3) + i * 30), y: Math.max(96, window.innerHeight - 276 - i * 48) },
+  }));
+  const movedSets = [...sorted.sets, ...camSet, ...cmdSet, ...customSets.map((c) => ({ id: c.id, tools: c.tools, groups: c.groups, place: c.place })), ...(barPlace ? [{ id: MAIN, tools: sorted.bar[0] ?? [], groups: sorted.plugins.length ? [...sorted.bar, sorted.plugins] : sorted.bar, place: barPlace }] : [])];
   const chip = (
     <label className="chip" style={{ background: hex(color) }} title={tr("app.paintColor")}>
       <input type="color" value={hex(color)} onChange={(e) => (setColor(unhex(e.target.value)), chooseTool("paint"))} />
@@ -3360,6 +3401,7 @@ function ModelingApp() {
       {phoneUi && !inLayout && <PhoneDock ws={wsId} tools={sorted.bar.flat()} extra={sorted.plugins.length ? barExtra : []} tool={tool} choose={(id) => chooseTool(id as Tool)} onCustomize={() => setShowWs(true)} />}
       {canDock && !inLayout && <ToolDocks sets={movedSets} arr={arr} look={setLook} />}
       {movable && !inLayout && <FloatingSets sets={movedSets} arr={arr} look={setLook} docks={canDock} />}
+      {movable && !inLayout && customSets.map((c) => <CustomBarSet key={c.id} bar={c.bar} arr={arr} look={setLook} place={c.place} />)}
       {movable && <ArrangeLayer arr={arr} look={setLook} docks={canDock} />}
       {!merged && <aside className={`panel right${panelClass("right")}`} style={rightFloat}>{canDock && <PanelHandle id="right" home={home.right} label={tr("tab.properties")} arr={arr} />}{trayOn && !inLayout && !channelBoxOn ? <ClassicTray panels={trayPanels} open={trayOpen} onToggle={toggleTray} /> : inspector}</aside>}
       {layout !== "web" && !phoneUi && (

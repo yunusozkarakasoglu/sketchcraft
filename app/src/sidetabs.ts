@@ -2,9 +2,9 @@
 // Properties is what the Classic layout shows in its lower-right panel (Document, Style, Paint, Finish, Entity info).
 import { leftTabs, oneSidebar, type Layout, type LeftTab, type WorkspaceId } from "./workspace";
 
-export type SideTab = LeftTab | "properties" | "ai";
+export type SideTab = LeftTab | "properties" | "toolbars" | "ai";
 
-const ALL: readonly SideTab[] = ["pages", "floors", "outliner", "shapes", "library", "views", "properties", "ai"];
+const ALL: readonly SideTab[] = ["pages", "floors", "outliner", "shapes", "library", "views", "properties", "toolbars", "ai"];
 export const SIDE_TAB_KEY = "sketchcraft.sideTab";
 
 /** The tabs a layout shows: Vertical adds Properties to the left panel's tabs; the others keep them as they were.

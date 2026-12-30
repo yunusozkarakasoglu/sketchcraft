@@ -119,3 +119,29 @@ export function saveSplit(layout: SplitLayout) {
     /* private window: not kept */
   }
 }
+
+/** A view a pane can be sent to from its own corner menu (#atolye): the six standard ones, the four corners of the
+ *  isometric ring (45° apart) and from below. `dir` points from the model toward the eye. */
+export interface PaneView {
+  id: string;
+  /** the words to call it by (a message id) */
+  key: string;
+  dir: [number, number, number];
+  /** looks straight along an axis: only reads true in parallel projection */
+  flat: boolean;
+}
+
+const ISO = Math.SQRT1_2;
+export const PANE_VIEWS: PaneView[] = [
+  { id: "iso", key: "menu.view.iso", dir: [1, -1, 1], flat: false },
+  { id: "iso-sw", key: "vp.iso.sw", dir: [-ISO, -ISO, ISO], flat: false },
+  { id: "iso-se", key: "vp.iso.se", dir: [ISO, -ISO, ISO], flat: false },
+  { id: "iso-ne", key: "vp.iso.ne", dir: [ISO, ISO, ISO], flat: false },
+  { id: "iso-nw", key: "vp.iso.nw", dir: [-ISO, ISO, ISO], flat: false },
+  { id: "top", key: "menu.view.top", dir: [0, -0.001, 1], flat: true },
+  { id: "bottom", key: "vp.pane.bottom", dir: [0, 0, -1], flat: true },
+  { id: "front", key: "menu.view.front", dir: [0, -1, 0], flat: true },
+  { id: "back", key: "menu.view.back", dir: [0, 1, 0], flat: true },
+  { id: "right", key: "menu.view.right", dir: [1, 0, 0], flat: true },
+  { id: "left", key: "menu.view.left", dir: [-1, 0, 0], flat: true },
+];

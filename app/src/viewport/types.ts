@@ -141,6 +141,10 @@ export interface ViewportApi {
   /** frame this box (world corners), e.g. where most of an imported drawing is */
   fitBox: (lo: Vec3, hi: Vec3) => void;
   view: (name: "iso" | "top" | "front" | "right" | "back" | "left") => void;
+  /** send the active pane (split view) or the whole view to a named view — the view bar's buttons (#atolye) */
+  setView: (id: string) => void;
+  /** frame just these (groups and components): "focus the selection" on the view bar */
+  fitOwners: (ids: number[]) => void;
   camera: () => Cam;
   /** Play mode (#413): the camera, controls and picture to borrow, or null while the view is parallel (it needs perspective) */
   playRig: () => import("../play/session").PlayRig | null;

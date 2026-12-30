@@ -104,3 +104,73 @@
 .model-paint[open] > summary::before {
   content: "▾ ";
 }
+
+/* Each pane's own view menu (#atolye): the name at its top-left, and the views it can jump to. */
+.pane-label {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(20, 24, 40, 0.18);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 11px;
+  cursor: pointer;
+  pointer-events: auto;
+
+  i {
+    font-style: normal;
+    opacity: 0.6;
+  }
+
+  &:hover,
+  &.open {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+}
+
+.pane-views {
+  position: absolute;
+  top: 30px;
+  left: 8px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 6px 20px rgba(20, 24, 40, 0.22);
+  pointer-events: auto;
+
+  button {
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+  }
+
+  .sep {
+    height: 1px;
+    margin: 4px 2px;
+    background: var(--line);
+  }
+}

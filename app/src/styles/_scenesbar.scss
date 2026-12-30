@@ -178,3 +178,168 @@
     }
   }
 }
+
+/* The Toolbars tab (#atolye): the person's own bars, and the editor that builds one. */
+.tb-list,
+.tb-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tb-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--glass);
+
+  &.off {
+    opacity: 0.6;
+  }
+
+  b {
+    font-size: 12px;
+  }
+}
+
+.tb-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .tb-mini-group {
+    display: inline-flex;
+    gap: 3px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: var(--panel);
+  }
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    font-style: normal;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  img {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.tb-cart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  min-height: 52px;
+}
+
+.tb-cart-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 11px;
+
+  b {
+    font-weight: 600;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+}
+
+.tb-pool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.tb-pool-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 0;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--glass);
+    color: var(--text);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--accent);
+    }
+
+    &.on {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    img {
+      width: 20px;
+      height: 20px;
+    }
+
+    small {
+      font-size: 9px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.tb-name {
+  display: block;
+  padding: 2px 6px 4px;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 10px;
+  text-align: center;
+}

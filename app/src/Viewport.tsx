@@ -61,8 +61,8 @@ import { closedPartOf, FACE_TOOLS } from "./viewport/closedpart";
 import { FrameWatch } from "./viewport/framewatch";
 import { FrameGovernor, LIVE_BASE_EXPOSURE, LIVE_PRESETS, effectiveQuality, exposureOf, liveFill, liveStyles, qualityOf, type LiveStats } from "./viewport/live";
 import { LiveRig, LiveSky } from "./viewport/liverig";
-import { PANE_DIRS, isFlatView, paneLabel, type PaneName } from "./viewport/quad";
-import { paneAtPoint, splitBoxes, type SplitLayout } from "./viewport/split";
+import { PANE_DIRS, paneLabel, type PaneName } from "./viewport/quad";
+import { PANE_VIEWS, paneAtPoint, splitBoxes, type PaneView, type SplitLayout } from "./viewport/split";
 import { FACE_OFFSET, FACE_OFFSET_UNDER_PICTURES, PICTURE_OFFSET } from "./viewport/depth";
 import { FIT_RADIUS_FLOOR, MAX_PERSPECTIVE_NEAR, MIN_ZOOM_DISTANCE, fitDistance, fitRadius, perspectiveNear } from "./viewport/fit";
 import { buildingBox, landscapeMesh, placeLandscape, releaseLandscape } from "./viewport/landscape";
@@ -319,6 +319,8 @@ export default function Viewport(props: Props) {
   /** Four Views: each pane's own camera and target (the active pane's live in t.camera and t.controls while it's active) */
   const quad = useRef<{ on: boolean; layout: SplitLayout; active: number; panes: { name: PaneName; cam: THREE.PerspectiveCamera | THREE.OrthographicCamera; target: THREE.Vector3 }[] }>({ on: false, layout: "one", active: 0, panes: [] });
   const [quadActive, setQuadActive] = useState(1);
+  /** the pane whose corner menu is open (#atolye), or null */
+  const [paneMenu, setPaneMenu] = useState<number | null>(null);
   /** the camera move in progress (goTo): finished at once when Four Views changes pane */
   const camMove = useRef<(() => void) | null>(null);
   /** each pane's name, from where its camera looks (Top, Front, Perspective...): it follows the view, not the pane */
@@ -660,7 +662,9 @@ export default function Viewport(props: Props) {
           const c = i === q.active ? cam : p.cam;
           return paneLabel(look(c), flat(c));
         });
-        controls.enableRotate = !isFlatView(names[q.active], flat(cam));
+        // every pane orbits: a Top pane turned by hand becomes a free view (its label follows where it looks),
+        // so no pane is a dead picture (#atolye)
+        controls.enableRotate = true;
         if (names.join() !== paneNamesNow.join()) {
           paneNamesNow = names;
           setPaneNames(names);
@@ -1998,6 +2002,99 @@ export default function Viewport(props: Props) {
     const q = quad.current;
     if (!q.on) return;
     q.panes = q.panes.map((p, i) => (i === q.active || p.name === "persp" ? p : flatPane(p.name as Exclude<PaneName, "persp">)));
+    frameWatch.current?.invalidate();
+  }
+
+  /** Send pane `i` to a named view (its corner menu): framed on the whole model, flat ones in parallel. */
+  function setPaneView(i: number, view: PaneView) {
+    const T = t.current;
+    const q = quad.current;
+    if (!T || !q.on || !q.panes[i]) return;
+    const el = host.current!;
+    const b = modelBox();
+    const c = b.getCenter(new THREE.Vector3());
+    const dist = fitDistance(fitRadius(b.getSize(new THREE.Vector3())), 40);
+    const dir = V(view.dir).normalize();
+    // a pane that was drawn as the active one has the live camera: keep it in step
+    const isLive = i === q.active;
+    if (view.flat) {
+      const h = Math.max(dist, FIT_RADIUS_FLOOR) * Math.tan(THREE.MathUtils.degToRad(20));
+      const aspect = el.clientWidth / Math.max(el.clientHeight, 1);
+      const o = new THREE.OrthographicCamera(-h * aspect, h * aspect, h, -h, -10000, 10000);
+      o.up.set(0, 0, 1);
+      o.position.copy(c).addScaledVector(dir, dist);
+      o.lookAt(c);
+      o.updateProjectionMatrix();
+      q.panes[i] = { name: (view.id === "iso" ? "persp" : (view.id as PaneName)) as PaneName, cam: o, target: c.clone() };
+      if (isLive) {
+        T.ortho.copy(o);
+        T.persp.position.copy(T.ortho.position);
+        T.persp.quaternion.copy(T.ortho.quaternion);
+        T.camera = T.ortho;
+        T.controls.object = T.camera;
+        T.controls.target.copy(c);
+        T.controls.update();
+        if (!live.current.styles.parallel) live.current.onParallel?.(true);
+      }
+    } else {
+      const p = new THREE.PerspectiveCamera(40, el.clientWidth / Math.max(el.clientHeight, 1), 0.05, 100000);
+      p.position.copy(c).addScaledVector(dir, dist);
+      p.lookAt(c);
+      p.updateProjectionMatrix();
+      q.panes[i] = { name: "persp", cam: p, target: c.clone() };
+      if (isLive) {
+        T.persp.copy(p);
+        T.camera = T.persp;
+        T.controls.object = T.camera;
+        T.controls.target.copy(c);
+        T.controls.update();
+        if (live.current.styles.parallel) live.current.onParallel?.(false);
+      }
+    }
+    frameWatch.current?.invalidate();
+  }
+
+  /** Frame a pane on the whole model, keeping the way it looks from. */
+  function fitPane(i: number) {
+    const T = t.current;
+    const q = quad.current;
+    if (!T || !q.on || !q.panes[i]) return;
+    const el = host.current!;
+    const b = modelBox();
+    const c = b.getCenter(new THREE.Vector3());
+    const dist = fitDistance(fitRadius(b.getSize(new THREE.Vector3())), 40);
+    const target = (i === q.active ? T.camera : q.panes[i].cam) as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+    const dir = new THREE.Vector3().subVectors(target.position, q.panes[i].target).normalize();
+    const isLive = i === q.active;
+    if (target instanceof THREE.OrthographicCamera) {
+      const h = Math.max(dist, FIT_RADIUS_FLOOR) * Math.tan(THREE.MathUtils.degToRad(20));
+      const aspect = el.clientWidth / Math.max(el.clientHeight, 1);
+      target.left = -h * aspect;
+      target.right = h * aspect;
+      target.top = h;
+      target.bottom = -h;
+      target.position.copy(c).addScaledVector(dir, dist);
+      target.lookAt(c);
+      target.updateProjectionMatrix();
+      if (isLive) {
+        T.ortho.copy(target);
+        T.persp.position.copy(T.ortho.position);
+        T.persp.quaternion.copy(T.ortho.quaternion);
+      }
+    } else {
+      const p = target as THREE.PerspectiveCamera;
+      p.position.copy(c).addScaledVector(dir, dist);
+      p.lookAt(c);
+      p.near = 0.05;
+      p.far = 100000;
+      p.updateProjectionMatrix();
+      if (isLive) T.persp.copy(p);
+    }
+    if (isLive) {
+      T.controls.target.copy(c);
+      T.controls.update();
+    }
+    q.panes[i].target.copy(c);
     frameWatch.current?.invalidate();
   }
 
@@ -3533,6 +3630,55 @@ export default function Viewport(props: Props) {
       if (st.current.op) cancel();
     },
     fit: () => fit(),
+    /** send the active pane (or the whole view) to a named view: the view bar's buttons (#atolye) */
+    setView: (id) => {
+      const v = PANE_VIEWS.find((x) => x.id === id);
+      if (!v) return;
+      if (quad.current.on) return setPaneView(quad.current.active, v);
+      // one view: the same framing, on the live camera
+      const T = t.current;
+      const el = host.current;
+      if (!T || !el) return;
+      const b = modelBox();
+      const c = b.getCenter(new THREE.Vector3());
+      const dist = fitDistance(fitRadius(b.getSize(new THREE.Vector3())), 40);
+      const dir = V(v.dir).normalize();
+      if (v.flat) {
+        const h = Math.max(dist, FIT_RADIUS_FLOOR) * Math.tan(THREE.MathUtils.degToRad(20));
+        const aspect = el.clientWidth / Math.max(el.clientHeight, 1);
+        T.ortho.left = -h * aspect;
+        T.ortho.right = h * aspect;
+        T.ortho.top = h;
+        T.ortho.bottom = -h;
+        T.ortho.up.set(0, 0, 1);
+        T.ortho.position.copy(c).addScaledVector(dir, dist);
+        T.ortho.lookAt(c);
+        T.ortho.updateProjectionMatrix();
+        T.persp.position.copy(T.ortho.position);
+        T.persp.quaternion.copy(T.ortho.quaternion);
+        T.camera = T.ortho;
+        T.controls.object = T.camera;
+        T.controls.target.copy(c);
+        T.controls.update();
+        if (!live.current.styles.parallel) live.current.onParallel?.(true);
+      } else {
+        T.persp.position.copy(c).addScaledVector(dir, dist);
+        T.persp.up.set(0, 0, 1);
+        T.persp.lookAt(c);
+        T.persp.near = 0.05;
+        T.persp.far = 100000;
+        T.persp.updateProjectionMatrix();
+        T.camera = T.persp;
+        T.controls.object = T.camera;
+        T.controls.target.copy(c);
+        T.controls.update();
+        if (live.current.styles.parallel) live.current.onParallel?.(false);
+      }
+      st.current.fitted = true;
+      frameWatch.current?.invalidate();
+    },
+    /** frame what is picked (the view bar's "focus the selection") */
+    fitOwners: (ids) => fit(new Set(ids)),
     fitSoon: () => void (st.current.fitNext = true),
     showLineup: (what) => {
       const T = t.current;
@@ -6498,7 +6644,7 @@ export default function Viewport(props: Props) {
         </div>
       )}
       {props.split && props.split !== "one" && (
-        <div className="quad-panes" aria-hidden>
+        <div className="quad-panes">
           {splitBoxes(props.split, 1000, 1000).map((b, i) => (
             <div
               key={i}
@@ -6506,7 +6652,50 @@ export default function Viewport(props: Props) {
               data-pane={i}
               style={{ left: `${b.x / 10}%`, top: `${b.y / 10}%`, width: `${b.w / 10}%`, height: `${b.h / 10}%` }}
             >
-              <span>{tl(paneNames[i] ?? "menu.perspective")}</span>
+              {/* each pane names itself and opens its own view menu: any pane can be sent anywhere (#atolye) */}
+              <button
+                className={`pane-label${paneMenu === i ? " open" : ""}`}
+                title={tl("vp.pane.menu")}
+                aria-label={tl("vp.pane.menu")}
+                aria-expanded={paneMenu === i}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPaneMenu(paneMenu === i ? null : i);
+                }}
+                data-testid={`pane-menu-${i}`}
+              >
+                {tl(paneNames[i] ?? "menu.perspective")}
+                <i aria-hidden="true">▾</i>
+              </button>
+              {paneMenu === i && (
+                <div className="pane-views" role="menu" onClick={(e) => e.stopPropagation()}>
+                  {PANE_VIEWS.map((v) => (
+                    <button
+                      key={v.id}
+                      role="menuitem"
+                      onClick={() => {
+                        setPaneMenu(null);
+                        activatePane(i);
+                        setPaneView(i, v);
+                      }}
+                      data-testid={`pane-view-${i}-${v.id}`}
+                    >
+                      {tl(v.key)}
+                    </button>
+                  ))}
+                  <span className="sep" />
+                  <button
+                    role="menuitem"
+                    onClick={() => {
+                      setPaneMenu(null);
+                      activatePane(i);
+                      fitPane(i);
+                    }}
+                  >
+                    {tl("menu.fit")}
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>
