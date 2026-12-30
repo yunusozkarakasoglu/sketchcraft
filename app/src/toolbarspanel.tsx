@@ -226,7 +226,15 @@ export function CustomBarSet({
         </button>
       </div>
       <div className="bar-body">
-        <ToolButtons groups={bar.groups} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={tools.length > 6 ? 4 : tools.length} chip={look.chip} />
+        <ToolButtons
+          groups={bar.groups}
+          tool={look.tool}
+          choose={look.choose}
+          iconStyle={look.iconStyle}
+          /* the same rule as the built-in bars: the width decides the columns, so a narrow bar is a column */
+          cols={bar.w ? Math.max(1, Math.floor((bar.w - 10) / 35)) : tools.length > 6 ? 4 : tools.length}
+          chip={look.chip}
+        />
       </div>
       {!bar.locked && <span className="bar-resize" onPointerDown={corner} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${bar.id}`} />}
     </div>

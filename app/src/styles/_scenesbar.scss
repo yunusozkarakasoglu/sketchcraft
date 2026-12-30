@@ -585,3 +585,17 @@
     display: none;
   }
 }
+
+/* A sized bar (one the person dragged out) lays its buttons in a grid of as many columns as its width allows: a
+   narrow bar is a single column, so dragging it tall makes the buttons stack, the way they were laid out. */
+.tool-set.placed .bar-body .tool-buttons.grid,
+.tool-set.custom-bar .tool-buttons.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tool-cols, 1), 35px);
+  justify-content: start;
+  align-content: start;
+
+  .tool-group {
+    display: contents;
+  }
+}

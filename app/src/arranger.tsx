@@ -302,7 +302,8 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             </div>
             {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} />}
             <div className="bar-body">
-              <SetBody s={s} look={look} cols={place.w ? undefined : s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) > 6 ? 4 : Math.ceil(n / 2) : n} />
+              {/* a bar the person sized lays its buttons out by its width: a narrow one becomes a column (vertical) */}
+              <SetBody s={s} look={look} cols={place.w ? Math.max(1, Math.floor((place.w - 10) / BUTTON)) : s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) > 6 ? 4 : Math.ceil(n / 2) : n} />
             </div>
             {!pinned && <span className="bar-resize" onPointerDown={corner(s, place)} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${s.id}`} />}
           </div>
