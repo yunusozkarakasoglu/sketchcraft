@@ -2666,7 +2666,9 @@ function ModelingApp() {
   // the Web layout's panels are its own floating cards, and its model runs under everything: its tool sets can float, not dock
   const canDock = movable && layout !== "web";
   const sorted = split(ws.tools, barExtra.map((b) => b.id), arr.a);
-  const barPlace = canDock ? arr.a.sets[MAIN] : undefined;
+  // Atölye (#atolye): the tool bar floats along the bottom from the start (the web layout never docks it), so the
+  // left edge stays free and the model keeps the middle; a drag moves it anywhere and the arrangement store keeps it.
+  const barPlace = arr.a.sets[MAIN] ?? (ws.cmdSet ? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth / 2 - 420)), y: Math.max(120, window.innerHeight - 132) } : undefined);
   // the split view's buttons as a bar of their own (#atolye): it floats where it was left, or just above the tool bar
   const cmdSet = ws.cmdSet
     ? [
@@ -2683,7 +2685,7 @@ function ModelingApp() {
         {
           id: CAMERA_SET,
           tools: viewCmds.map((b) => b.id),
-          place: arr.a.sets[CAMERA_SET] ?? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth * 0.42)), y: Math.max(96, window.innerHeight - 210) },
+          place: arr.a.sets[CAMERA_SET] ?? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth / 2 - 250)), y: 104 },
         },
       ]
     : [];
