@@ -11,6 +11,10 @@ export interface Arrangement {
   sets: Record<string, Place>;
   /** a panel floating, or docked at the side it isn't usually on */
   panels: Partial<Record<PanelId, Place>>;
+  /** sets put away with their ×: they are listed in the Toolbars tab, and come back from there */
+  hidden?: Record<string, true>;
+  /** sets pinned where they are: no grip, nothing drags them */
+  pinned?: Record<string, true>;
 }
 /** what is being moved: a tool set (or the whole bar, "main"), or a side panel */
 export type Unit = { kind: "set"; id: string } | { kind: "panel"; id: PanelId; /** the side it is usually on */ home: Edge };
@@ -20,6 +24,21 @@ export const MAIN = "main";
 export const PLUGIN_SET = "plugins";
 export const EDGES: Edge[] = ["left", "right", "top", "bottom"];
 export const NOWHERE: Arrangement = { sets: {}, panels: {} };
+
+/** Put a set away, pin it where it is (or undo either). */
+export function flagged(a: Arrangement, id: string, f: { hidden?: boolean; pinned?: boolean }): Arrangement {
+  const hidden = { ...a.hidden };
+  const pinned = { ...a.pinned };
+  if (f.hidden !== undefined) {
+    if (f.hidden) hidden[id] = true;
+    else delete hidden[id];
+  }
+  if (f.pinned !== undefined) {
+    if (f.pinned) pinned[id] = true;
+    else delete pinned[id];
+  }
+  return { ...a, hidden, pinned };
+}
 export const isMoved = (a: Arrangement) => Object.keys(a.sets).length > 0 || Object.keys(a.panels).length > 0;
 export const sideways = (e: Edge) => e === "top" || e === "bottom";
 
@@ -49,7 +68,14 @@ export function cleanStore(raw: unknown): { locked: boolean; at: Record<string, 
       const c = cleanPlace((v as Arrangement).panels?.[id], ["left", "right"]);
       if (c) a.panels[id] = c;
     }
-    if (isMoved(a)) out.at[key] = a;
+    // the put-away and pinned sets travel with the arrangement they belong to
+    const flags = (m: unknown): Record<string, true> => {
+      const raw = (m as Record<string, unknown>) ?? {};
+      return Object.fromEntries(Object.entries(raw).slice(0, 60).filter(([id, v]) => v === true && /^[\w-]{1,40}$/.test(id))) as Record<string, true>;
+    };
+    a.hidden = flags((v as Arrangement).hidden);
+    a.pinned = flags((v as Arrangement).pinned);
+    if (isMoved(a) || Object.keys(a.hidden).length || Object.keys(a.pinned).length) out.at[key] = a;
   }
   return out;
 }

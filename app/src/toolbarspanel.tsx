@@ -154,6 +154,20 @@ export function ToolbarsPanel({ arr, pluginButtons }: { arr: Arranger; pluginBut
           </div>
         </div>
       ))}
+      {/* the built-in bars put away with their ×: they come back from here */}
+      {Object.keys(arr.a.hidden ?? {}).length > 0 && (
+        <details className="panel-fold" open>
+          <summary>{t("tb.hidden")}</summary>
+          {Object.keys(arr.a.hidden ?? {}).map((id) => (
+            <div key={id} className="tb-row off">
+              <b>{id === "main" ? t("tb.mainBar") : id === "plugins" ? t("tb.pluginBar") : id === "atolye-views-bar" ? t("tb.viewsBar") : id === "atolye-views" ? t("tb.splitBar") : id}</b>
+              <button className="btn small" onClick={() => arr.flags(id, { hidden: false })} data-testid={`tb-unhide-${id}`}>
+                {t("tb.show")}
+              </button>
+            </div>
+          ))}
+        </details>
+      )}
       <p className="muted small">{t("tb.tip")}</p>
       {arr.locked ? <p className="muted small">{t("tb.locked")}</p> : null}
     </div>

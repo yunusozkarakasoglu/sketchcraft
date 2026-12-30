@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { ContextMenu, type MenuItem } from "./contextmenu";
 import { useLocale } from "./locale";
 import { ToolButtons } from "./toolbar";
-import { cleanStore, columns, docked, EDGES, MAIN, moved, NOWHERE, reachable, sideways, slot, target, type Arrangement, type Edge, type PanelId, type Place, type Rect, type ToolSet, type Unit } from "./arrange";
+import { cleanStore, columns, docked, EDGES, flagged, MAIN, moved, NOWHERE, reachable, sideways, slot, target, type Arrangement, type Edge, type PanelId, type Place, type Rect, type ToolSet, type Unit } from "./arrange";
 
 const KEY = "sketchcraft.arrange";
 /** a fine pointer, and a window with room for it */
@@ -28,6 +28,8 @@ export interface Arranger {
   a: Arrangement;
   locked: boolean;
   put: (u: Unit, to: Place | null) => void;
+  /** put a set away, pin it, or bring it back (arrange.ts `flagged`) */
+  flags: (id: string, f: { hidden?: boolean; pinned?: boolean }) => void;
   lock: (on: boolean) => void;
   /** this layout and workspace back to how it comes */
   reset: () => void;
@@ -56,6 +58,7 @@ export function useArrangement(key: string, on: boolean): Arranger {
     a: (on && store.at[key]) || NOWHERE,
     locked: store.locked,
     put: (u, to) => save((s) => ({ ...s, at: { ...s.at, [key]: moved(s.at[key] ?? NOWHERE, u, to) } })),
+    flags: (id, f) => save((s) => ({ ...s, at: { ...s.at, [key]: flagged(s.at[key] ?? NOWHERE, id, f) } })),
     lock: (locked) => save((s) => ({ ...s, locked })),
     reset: () => save((s) => ({ ...s, at: Object.fromEntries(Object.entries(s.at).filter(([k]) => k !== key)) })),
   };
@@ -182,8 +185,14 @@ export interface SetLook {
   chip: ReactNode;
 }
 
-function SetBody({ s, look, cols }: { s: ToolSet & { groups?: string[][] }; look: SetLook; cols: number }) {
-  return <ToolButtons groups={s.groups ?? [s.tools]} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={cols} chip={look.chip} />;
+function SetBody({ s, look, cols }: { s: ToolSet & { groups?: string[][] }; look: SetLook; cols?: number }) {
+  // no `cols` (a bar the person sized themselves): the buttons wrap by width instead of a fixed grid
+  const grid = cols ? ({ "--tool-cols": cols } as React.CSSProperties) : undefined;
+  return (
+    <div className={`tool-body${cols ? " grid" : " wrap"}`} style={grid}>
+      <ToolButtons groups={s.groups ?? [s.tools]} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={cols ?? 0} chip={look.chip} />
+    </div>
+  );
 }
 
 const BUTTON = 35;
@@ -230,16 +239,62 @@ function Dock({ edge, sets, arr, look }: { edge: Edge; sets: (ToolSet & { groups
 /** Tool sets floating over everything, each in a small palette of its own. */
 export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet & { groups?: string[][] })[]; arr: Arranger; look: SetLook; docks?: boolean }) {
   const name = useSetName();
+  const { t } = useLocale();
+  /** the corner handle: press, drag, keep the size (arrange.ts `Place` carries w and h) */
+  const corner = (s: ToolSet & { groups?: string[][] }, place: Extract<Place, { at: "float" }>) => (e: React.PointerEvent<HTMLSpanElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+    const move = (m: PointerEvent) => {
+      const w = Math.max(80, Math.round(m.clientX - box.left));
+      const h = Math.max(30, Math.round(m.clientY - box.top));
+      arr.put({ kind: "set", id: s.id }, { ...place, w, h });
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
   return (
     <>
       {sets.map((s) => {
         if (s.place.at !== "float") return null;
+        if (arr.a.hidden?.[s.id]) return null; // put away with its ×: back from the Toolbars tab
         const at = reachable(s.place.x, s.place.y, window.innerWidth, window.innerHeight);
         const n = (s.groups ?? [s.tools]).flat().length;
+        const pinned = !!arr.a.pinned?.[s.id];
+        const place = s.place;
         return (
-          <div key={s.id} className="tool-set float" data-set={s.id} role="group" aria-label={name(s.id)} style={{ left: at.x, top: at.y }}>
-            <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} />
-            <SetBody s={s} look={look} cols={s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) > 6 ? 4 : Math.ceil(n / 2) : n} />
+          <div
+            key={s.id}
+            className={`tool-set float placed${pinned ? " pinned" : ""}`}
+            data-set={s.id}
+            role="group"
+            aria-label={name(s.id)}
+            style={{ left: at.x, top: at.y, width: place.w, height: place.h }}
+          >
+            <div className="bar-head">
+              <span className="bar-title">{name(s.id)}</span>
+              <button
+                className={`bar-lock${pinned ? " on" : ""}`}
+                onClick={() => arr.flags(s.id, { pinned: !pinned })}
+                title={pinned ? t("tb.unlock") : t("tb.lock")}
+                aria-label={pinned ? t("tb.unlock") : t("tb.lock")}
+                data-testid={`bar-lock-${s.id}`}
+              >
+                {pinned ? "🔒" : "🔓"}
+              </button>
+              <button className="bar-close" onClick={() => arr.flags(s.id, { hidden: true })} title={t("tb.backTo")} aria-label={t("tb.backTo")} data-testid={`bar-close-${s.id}`}>
+                ✕
+              </button>
+            </div>
+            {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} />}
+            <div className="bar-body">
+              <SetBody s={s} look={look} cols={place.w ? undefined : s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) > 6 ? 4 : Math.ceil(n / 2) : n} />
+            </div>
+            {!pinned && <span className="bar-resize" onPointerDown={corner(s, place)} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${s.id}`} />}
           </div>
         );
       })}
