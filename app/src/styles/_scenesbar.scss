@@ -428,3 +428,80 @@
     font-weight: 600;
   }
 }
+
+/* A bar of the person's own (#atolye): its name and two buttons at the top, the corner handle that sizes it.
+   A bar narrower than its buttons wraps them; one with a height scrolls its buttons instead of spilling. */
+.tool-set.custom-bar {
+  display: flex;
+  flex-direction: column;
+  max-width: 92vw;
+
+  .bar-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar-title {
+    flex: 1;
+    min-width: 0;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bar-lock,
+  .bar-close {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+  }
+
+  .bar-lock.on {
+    color: var(--accent-ink);
+  }
+
+  .bar-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* the buttons wrap inside the width the person dragged out */
+  .tool-buttons {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  /* the corner handle: drag it to size the bar */
+  .bar-resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, var(--line-strong) 50%, var(--line-strong) 65%, transparent 65%, transparent 80%, var(--line-strong) 80%);
+    border-bottom-right-radius: var(--radius);
+  }
+}

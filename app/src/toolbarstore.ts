@@ -12,6 +12,11 @@ export interface CustomBar {
   name: string;
   shown: boolean;
   groups: BarButton[][];
+  /** the size the person dragged out at its corner (CSS pixels); unset: as wide as its buttons need */
+  w?: number;
+  h?: number;
+  /** pinned where it is: the grip no longer moves it */
+  locked?: boolean;
 }
 
 const KEY = "sketchcraft.customBars";
@@ -46,11 +51,15 @@ export function cleanBars(raw: unknown): CustomBar[] {
     const id = typeof r.id === "string" ? r.id.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) : "";
     if (!id || seen.has(id)) continue;
     seen.add(id);
+    const num = (v: unknown, lo: number, hi: number) => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : undefined);
     out.push({
       id,
       name: typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, 60) : "Toolbar",
       shown: r.shown !== false,
       groups: cleanGroups(r.groups),
+      w: num(r.w, 80, 4000),
+      h: num(r.h, 30, 3000),
+      locked: r.locked === true,
     });
   }
   return out;
@@ -96,6 +105,12 @@ export function addButton(b: CustomBar, id: BarButton): CustomBar {
 export function removeButton(b: CustomBar, id: BarButton): CustomBar {
   return { ...b, groups: b.groups.map((g) => g.filter((x) => x !== id)).filter((g) => g.length) };
 }
+
+/** Set a bar's size (the corner handle) or pin it where it is. */
+export function resizeBar(b: CustomBar, w: number, h: number): CustomBar {
+  return { ...b, w: Math.max(80, Math.min(4000, Math.round(w))), h: Math.max(30, Math.min(3000, Math.round(h))) };
+}
+export const toggleLock = (b: CustomBar): CustomBar => ({ ...b, locked: !b.locked });
 
 /** Move a button one place left (-1) or right (+1) inside its own group. */
 export function moveButton(b: CustomBar, id: BarButton, dir: -1 | 1): CustomBar {

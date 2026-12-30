@@ -21,7 +21,7 @@ import { SplitGlyph } from "./splitglyph";
 import { splitButtons, viewButtons } from "./cmdbuttons";
 import { CustomBarSet, ToolbarsPanel } from "./toolbarspanel";
 import { BuiltinMaterials } from "./builtinmaterials";
-import { readBars, type CustomBar } from "./toolbarstore";
+import { readBars, resizeBar, toggleLock, writeBars, type CustomBar } from "./toolbarstore";
 import { groupRepairNotice, groupRepairOf } from "./grouprepair";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ClassicTray } from "./classictray";
@@ -2690,6 +2690,11 @@ function ModelingApp() {
       ]
     : [];
   // the person's own bars (Toolbars tab): drawn as tool sets, where the arrangement store last left them
+  const saveCustomBar = (bar: CustomBar) => {
+    const next = customBarList.map((b) => (b.id === bar.id ? bar : b));
+    writeBars(next);
+    setCustomBarList(next);
+  };
   const customBars = customBarList.filter((b) => b.shown && b.groups.some((g) => g.length));
   const customSets = customBars.map((b, i) => ({
     id: b.id,
@@ -3470,7 +3475,19 @@ function ModelingApp() {
       {phoneUi && !inLayout && <PhoneDock ws={wsId} tools={sorted.bar.flat()} extra={sorted.plugins.length ? barExtra : []} tool={tool} choose={(id) => chooseTool(id as Tool)} onCustomize={() => setShowWs(true)} />}
       {canDock && !inLayout && <ToolDocks sets={movedSets} arr={arr} look={setLook} />}
       {movable && !inLayout && <FloatingSets sets={movedSets} arr={arr} look={setLook} docks={canDock} />}
-      {movable && !inLayout && customSets.map((c) => <CustomBarSet key={c.id} bar={c.bar} arr={arr} look={setLook} place={c.place} />)}
+      {movable && !inLayout &&
+        customSets.map((c) => (
+          <CustomBarSet
+            key={c.id}
+            bar={c.bar}
+            arr={arr}
+            look={setLook}
+            place={c.place}
+            onResize={(w, h) => saveCustomBar(resizeBar(c.bar, w, h))}
+            onClose={() => saveCustomBar({ ...c.bar, shown: false })}
+            onLock={() => saveCustomBar(toggleLock(c.bar))}
+          />
+        ))}
       {movable && <ArrangeLayer arr={arr} look={setLook} docks={canDock} />}
       {!merged && <aside className={`panel right${panelClass("right")}`} style={rightFloat}>{canDock && <PanelHandle id="right" home={home.right} label={tr("tab.properties")} arr={arr} />}{trayOn && !inLayout && !channelBoxOn ? <ClassicTray panels={trayPanels} open={trayOpen} onToggle={toggleTray} /> : inspector}</aside>}
       {layout !== "web" && !phoneUi && (

@@ -161,17 +161,60 @@ export function ToolbarsPanel({ arr, pluginButtons }: { arr: Arranger; pluginBut
 }
 
 /** One of the person's bars, drawn beside the model (App mounts these among the tool sets). */
-export function CustomBarSet({ bar, arr, look, place }: { bar: CustomBar; arr: Arranger; look: { tool: string; choose: (id: string) => void; iconStyle: "default" | "workshop"; chip?: React.ReactNode }; place: { at: "float"; x: number; y: number } | { at: "left" | "right" | "top" | "bottom"; n: number } }) {
+export function CustomBarSet({
+  bar,
+  arr,
+  look,
+  place,
+  onResize,
+  onClose,
+  onLock,
+}: {
+  bar: CustomBar;
+  arr: Arranger;
+  look: { tool: string; choose: (id: string) => void; iconStyle: "default" | "workshop"; chip?: React.ReactNode };
+  place: { at: "float"; x: number; y: number } | { at: "left" | "right" | "top" | "bottom"; n: number };
+  /** the corner handle was dragged: the size to keep */
+  onResize: (w: number, h: number) => void;
+  /** the × : the bar goes back to the Toolbars list */
+  onClose: () => void;
+  /** the padlock: pinned where it is */
+  onLock: () => void;
+}) {
   // a bar dragged to an edge is drawn by ToolDocks, not here
   if (place.at !== "float") return null;
+  // the corner handle: press, drag, keep the size (a bar narrower than its buttons wraps them)
+  const corner = (e: React.PointerEvent<HTMLSpanElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const el = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+    const move = (m: PointerEvent) => onResize(m.clientX - el.left, m.clientY - el.top);
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
   const { t } = useLocale();
   const tools = bar.groups.flat();
   if (!tools.length) return null;
   return (
-    <div className="tool-set float" data-set={bar.id} role="group" aria-label={bar.name} style={{ left: place.x, top: place.y }}>
-      <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />
-      <ToolButtons groups={bar.groups} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={tools.length > 6 ? 4 : tools.length} chip={look.chip} />
-      <span className="tb-name">{bar.name || t("tb.untitled")}</span>
+    <div className="tool-set float custom-bar" data-set={bar.id} role="group" aria-label={bar.name} style={{ left: place.x, top: place.y, width: bar.w, height: bar.h }}>
+      {!bar.locked && <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />}
+      <div className="bar-head">
+        <span className="bar-title">{bar.name || t("tb.untitled")}</span>
+        <button className={`bar-lock${bar.locked ? " on" : ""}`} onClick={onLock} title={bar.locked ? t("tb.unlock") : t("tb.lock")} aria-label={bar.locked ? t("tb.unlock") : t("tb.lock")} data-testid={`bar-lock-${bar.id}`}>
+          {bar.locked ? "🔒" : "🔓"}
+        </button>
+        <button className="bar-close" onClick={onClose} title={t("tb.backTo")} aria-label={t("tb.backTo")} data-testid={`bar-close-${bar.id}`}>
+          ✕
+        </button>
+      </div>
+      <div className="bar-body">
+        <ToolButtons groups={bar.groups} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={tools.length > 6 ? 4 : tools.length} chip={look.chip} />
+      </div>
+      {!bar.locked && <span className="bar-resize" onPointerDown={corner} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${bar.id}`} />}
     </div>
   );
 }
