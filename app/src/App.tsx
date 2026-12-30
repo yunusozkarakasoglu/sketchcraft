@@ -2483,7 +2483,8 @@ function ModelingApp() {
         )}
         {scene && wsId !== "model" && wsId !== "design" && wsId !== "arch" && wsId !== "previz" && selCount > 0 && <EntityInfo scene={selectable(scene)} sel={sel} run={run} />}
         {selCount === 0 && wsId !== "design" && wsId !== "arch" && wsId !== "previz" && documentSection}
-        {wsId !== "design" && wsId !== "arch" && wsId !== "previz" && !(wsId === "model" && selCount > 0) && (
+        {/* Atölye keeps the paint and the finishes in its own Materials tab (#atolye), not under the entity's numbers */}
+        {wsId !== "design" && wsId !== "arch" && wsId !== "previz" && !ws.cmdSet && !(wsId === "model" && selCount > 0) && (
           <>
             <div className="section">
               <div className="section-title">{selCount ? tr("tp.fill") : tr("uv.mode.paint")}</div>
