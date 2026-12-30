@@ -436,7 +436,16 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
    own `.stage` spans every row, which is why this sits after it). */
 /* The stage spans every row in this layout (the model runs under the floating bars), so it is pushed down by the two
    bars above it instead of being placed in a row of its own: the view — and the split view's panes — then start
-   below the header and the scenes bar, never behind them. */
+   below the header and the scenes bar, never behind them. The bar itself is taken out of the grid (absolute) so it
+   keeps its place right under the header instead of being auto-placed after the stage, at the bottom. */
+.app.has-scenes .scenes-bar {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  right: 0;
+  z-index: 16;
+}
+
 .app.has-scenes .stage {
   margin-top: 86px;
 }
