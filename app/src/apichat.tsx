@@ -86,7 +86,7 @@ export function ApiChat({ refresh }: { refresh: () => Promise<void> }) {
           void ask();
         }}
       >
-        <textarea value={draft} rows={2} placeholder={t("ai.ask")} disabled={busy} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => (e.key === "Enter" && !e.shiftKey ? (e.preventDefault(), void ask()) : undefined)} data-testid="ai-api-input" />
+        <textarea value={draft} rows={2} placeholder={t("ai.placeholder")} disabled={busy} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => (e.key === "Enter" && !e.shiftKey ? (e.preventDefault(), void ask()) : undefined)} data-testid="ai-api-input" />
         <button className="btn" type="submit" disabled={busy || !draft.trim()} data-testid="ai-api-send">
           {busy ? t("ai.working") : t("ai.send")}
         </button>
