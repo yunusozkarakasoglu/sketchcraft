@@ -599,3 +599,65 @@
     display: contents;
   }
 }
+
+/* The dock zones (#atolye): the four strips a dragged bar can be parked in. Hidden until a drag starts, then they
+   show as the blue areas — with the pointer's own edge lit. */
+.dock-zones {
+  position: absolute;
+  inset: 0;
+  z-index: 17;
+  pointer-events: none;
+
+  .dock-zone {
+    position: absolute;
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius);
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  &.on .dock-zone {
+    opacity: 0.55;
+  }
+
+  .dock-zone[data-zone="top"] {
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 46px;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .dock-zone[data-zone="bottom"] {
+    bottom: 0;
+    left: 12%;
+    right: 12%;
+    height: 46px;
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .dock-zone[data-zone="left"] {
+    top: 10%;
+    bottom: 10%;
+    left: 0;
+    width: 46px;
+    border-left: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .dock-zone[data-zone="right"] {
+    top: 10%;
+    bottom: 10%;
+    right: 0;
+    width: 46px;
+    border-right: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}

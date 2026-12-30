@@ -133,6 +133,16 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
         const wide = unit.kind === "set" ? { dx: Math.min(d.dx, 40), dy: Math.min(d.dy, 12) } : d;
         return arr.put(unit, { at: "float", ...reachable(d.x - wide.dx, d.y - wide.dy, window.innerWidth, window.innerHeight), ...(unit.kind === "panel" ? { w: d.w, h: d.h } : {}) });
       }
+      // an edge: park it inside that zone (a float place on the zone's line), so it works in every layout, Atölye's
+      // web layout included — the blue areas the person sees are where it lands (#atolye)
+      if (unit.kind === "set") {
+        const z = document.querySelector<HTMLElement>(`.dock-zone[data-zone="${d.to}"]`)?.getBoundingClientRect();
+        if (z) {
+          const w = unit.kind === "set" ? (state.drag?.w ?? 0) : 0;
+          const along = d.to === "left" || d.to === "right" ? { x: z.left, y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) } : { x: Math.max(z.left, Math.min(d.x - w / 2, z.right - 10)), y: z.top };
+          return arr.put(unit, { at: "float", ...reachable(along.x, along.y, window.innerWidth, window.innerHeight) });
+        }
+      }
       const there = [...document.querySelectorAll<HTMLElement>(`.tool-dock[data-edge="${d.to}"] > .tool-set`)].filter((s) => s.dataset.set !== unit.id).map((s) => s.getBoundingClientRect());
       arr.put(unit, { at: d.to, n: slot(d.x, d.y, d.to, there.map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))) });
     };
@@ -403,6 +413,22 @@ export function ArrangeLayer({ arr, look, docks }: { arr: Arranger; look: SetLoo
         {drag.tools && drag.unit.id !== MAIN ? <ToolButtons groups={[drag.tools]} tool="" choose={() => {}} iconStyle={look.iconStyle} cols={Math.min(6, drag.tools.length)} /> : <b>{drag.label}</b>}
       </div>
       <span className="arr-say" style={{ left: drag.x + 18, top: drag.y + 22 }}>{t(drag.to === "home" ? "arrange.back" : `arrange.${drag.to}`)}</span>
+    </div>
+  );
+}
+
+/**
+ * The four places a bar can be parked (#atolye): thin strips along the top, left, right and bottom of the model view.
+ * They are only seen while something is being dragged, so they cost nothing when nobody is arranging; dropping a bar
+ * on one parks it there (the drop is handled in `Grip`'s end, by the zone's own box).
+ */
+export function DockZones() {
+  const { drag } = useDrag();
+  return (
+    <div className={`dock-zones${drag ? " on" : ""}`} aria-hidden={!drag} data-testid="dock-zones">
+      {EDGES.map((e) => (
+        <div key={e} className="dock-zone" data-zone={e} data-edge={e} />
+      ))}
     </div>
   );
 }

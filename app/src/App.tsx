@@ -124,7 +124,7 @@ import { ScenesBar } from "./scenesbar";
 import { SAVED_SCENE_MS, saveScene, showSceneTab } from "./scenesave";
 import { SAVE_SCENE } from "./emptymenu";
 import { setExtraButtons, Toolbar } from "./toolbar";
-import { ArrangeLayer, FloatingSets, Grip, PanelHandle, panelStyle, ToolDocks, useArrangement, useDesktop, useSetName, type SetLook } from "./arranger";
+import { ArrangeLayer, DockZones, FloatingSets, Grip, PanelHandle, panelStyle, ToolDocks, useArrangement, useDesktop, useSetName, type SetLook } from "./arranger";
 import { isMoved, MAIN, PLUGIN_SET, split, tracks, type Edge } from "./arrange";
 
 /** the set the Atölye command buttons live in (#atolye) */
@@ -3474,7 +3474,8 @@ function ModelingApp() {
 
       {phoneUi && !inLayout && <PhoneDock ws={wsId} tools={sorted.bar.flat()} extra={sorted.plugins.length ? barExtra : []} tool={tool} choose={(id) => chooseTool(id as Tool)} onCustomize={() => setShowWs(true)} />}
       {canDock && !inLayout && <ToolDocks sets={movedSets} arr={arr} look={setLook} />}
-      {movable && !inLayout && <FloatingSets sets={movedSets} arr={arr} look={setLook} docks={canDock} />}
+      {movable && !inLayout && ws.cmdSet && <DockZones />}
+      {movable && !inLayout && <FloatingSets sets={movedSets} arr={arr} look={setLook} docks={canDock || !!ws.cmdSet} />}
       {movable && !inLayout &&
         customSets.map((c) => (
           <CustomBarSet
