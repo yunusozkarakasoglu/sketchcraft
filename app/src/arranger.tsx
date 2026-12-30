@@ -174,7 +174,17 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
 /** What a tool set is called: its first tool, or the bar, or the plugins. */
 export const useSetName = () => {
   const { t } = useLocale();
-  return (id: string) => (id === MAIN ? t("arrange.bar") : id === "plugins" ? t("arrange.plugins") : t("arrange.set").replace("{tool}", () => t(`tool.${id}`).split(/[:(]/)[0].trim()));
+  return (id: string) =>
+    id === MAIN
+      ? t("arrange.bar")
+      : id === "plugins"
+        ? t("arrange.plugins")
+        : // Atölye's own sets have names of their own (#atolye); anything else is named after the tool it holds
+          id === "atolye-views-bar"
+          ? t("tb.viewsBar")
+          : id === "atolye-views"
+            ? t("tb.splitBar")
+            : t("arrange.set").replace("{tool}", () => t(`tool.${id}`).split(/[:(]/)[0].trim());
 };
 
 export interface SetLook {
