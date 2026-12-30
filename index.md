@@ -37,6 +37,7 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 | Yan panel sekmeleri | `app/src/sidetabs.ts` (`SideTab`, `panelTabs`) + `app/src/App.tsx` (`tabLabel`, `role="tablist"`) |
 | Dikey ray | `app/src/webrail.tsx` (`text` = yazılı ray; aktif sekme ray üstünde kalır, tekrar tık = paneli kapat) + `styles/_web-layout.scss` (`.web-tray.text-rail`) |
 | Sahneler barı | `app/src/scenesbar.tsx` + `styles/_scenesbar.scss` (`.app.has-scenes`); motor `rename_view` |
+| Komut düğmeleri (barlarda) | `app/src/cmdbuttons.tsx` — `ExtraButton` kimlikleriyle (`cmd:split.*`), SVG **veri URL** ikon; `setExtraButtons` ile kaydedilir, set olarak yüzer (`atolye-views`) |
 | Bölünmüş görünüm | `app/src/viewport/split.ts` (düzenler + kutular + tıklama) · `app/src/splitglyph.tsx` (seçici ikonları) · `Viewport.tsx` (düzen güdümlü N pane, panel başına kamera) · `styles/_quad.scss` |
 | Channel Box / Öznitelikler / Anahat | `app/src/channelbox.tsx` (#412) |
 | Şekiller (Katı/Delik) | `app/src/shapespanel.tsx` + `app/src/shapes.ts` + `holes.ts` |
@@ -62,6 +63,8 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 - **Tepsi üstü**: `.app.has-scenes .web-tray { top: calc($bar + 42px) }` — sahne barı (34px) tepsinin üstünü örter, yoksa ilk sekme gizlenir.
 - `editWs({showLeft:false,showRight:false})` paneli kapatır; klasik `.no-left.no-right` kuralı ikisini birlikte ister.
 - `App.tsx`'te `split` adı **zaten** `arrange.ts`'in fonksiyonu; bölünmüş görünüm durumu bu yüzden `splitView` adında.
+- `ExtraButton.icon` **string** (data URL) ister, ReactNode değil; SVG'de `currentColor` `<img>` içinde çalışmaz.
+- Yüzen setler yalnız `movable` iken çizilir (`pointer: fine` + genişlik > 800px) — küçük/headless pencerede görünmez.
 - Bölünmüş görünümde pane sayısı düzene göre 1/2/3/4; kameralar `quad.current.panes` içinde, ilk pane mevcut kamerayı korur.
 
 - `app/src/viewmath.plain.ts` / `viewmath.wasm.ts` **üretilir** — elle düzenlenmez.
