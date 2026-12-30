@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { aiAsk, aiConfig, aiProvider, setAiProvider, type AiConfig, type AiProvider, type AiStep } from "./engine";
 import { useLocale } from "./locale";
+import { AiConnection } from "./aiconnection";
 
 /** Claude Code (a program on this computer) or an API (a key and an address, in Settings › AI). */
 export function AiProviderSwitch({ value, onChange }: { value: AiProvider; onChange: (p: AiProvider) => void }) {
@@ -57,6 +58,8 @@ export function ApiChat({ refresh }: { refresh: () => Promise<void> }) {
 
   return (
     <div className="ai-api" data-testid="ai-api">
+      {/* the connection is edited right here: address, model, key, Test and Save (aiconnection.tsx) */}
+      <AiConnection onChanged={(c) => setConfig(c)} />
       {config && !config.has_key && <p className="ai-note">{t("ai.noKey")}</p>}
       {config && config.has_key && (
         <div className="ai-who">

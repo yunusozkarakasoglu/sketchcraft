@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { allowed, chatNow, chooseAgent, chosenAgent, compare, hear, listed, newChat, notSignedIn, opensAll, setChat, setTurn, useChat, working, type AgentEvent, type Change, type Part, type Pin, type Turn, type Yes } from "./agentchat";
-import { exec, inTauri, type AiProvider, type Reply, type Scene } from "./engine";
+import { exec, inTauri, setAiProvider, type AiProvider, type Reply, type Scene } from "./engine";
 import { AiProviderSwitch, ApiChat, startProvider } from "./apichat";
 import { openLink } from "./links";
 import { useLocale } from "./locale";
@@ -43,6 +43,13 @@ export function AiPanel({ scene, sel, refresh }: { scene: Scene | null; sel: Sel
   useEffect(() => {
     look();
   }, [look]);
+  // nothing to drive on this computer: land on the API instead of a screen that only says "not found" (#atolye)
+  useEffect(() => {
+    if (!agents || agents.some((a) => a.found) || provider === "api") return;
+    setAiProvider("api");
+    setProvider("api");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agents]);
   const cur = agents?.find((a) => a.id === agent && a.found);
   const sceneNow = useRef(scene);
   sceneNow.current = scene;
@@ -87,20 +94,29 @@ export function AiPanel({ scene, sel, refresh }: { scene: Scene | null; sel: Sel
   };
 
   if (!aiHere()) return <p className="ai-note">{t("ai.desktopOnly")}</p>;
+  // the provider switch is drawn above every branch: the first-run screen is no place to be stuck in when the
+  // person wants their own API instead of a program on this computer (#atolye)
+  const head = <AiProviderSwitch value={provider} onChange={setProvider} />;
   // the API provider (core/src/ai.rs) needs no program on the computer: it is its own box
   if (provider === "api")
     return (
       <div className="ai" data-testid="ai-panel">
-        <AiProviderSwitch value={provider} onChange={setProvider} />
+        {head}
         <ApiChat refresh={refresh} />
       </div>
     );
   if (!agents) return null;
-  if (!cur) return <First agents={agents} onUse={(id) => (chooseAgent(id), setAgent(id))} look={look} />;
+  if (!cur)
+    return (
+      <div className="ai" data-testid="ai-panel">
+        {head}
+        <First agents={agents} onUse={(id) => (chooseAgent(id), setAgent(id))} look={look} />
+      </div>
+    );
 
   return (
     <div className="ai" data-testid="ai-panel">
-      <AiProviderSwitch value={provider} onChange={setProvider} />
+      {head}
       <div className="ai-who">
         <i className="ai-dot" />
         <b>{cur.name}</b>
