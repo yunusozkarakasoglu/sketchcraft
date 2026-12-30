@@ -1807,7 +1807,7 @@ function ModelingApp() {
     layout,
     showLeft: oneSidebar(layout) ? ws.showLeft || ws.showRight : ws.showLeft,
     showRight: oneSidebar(layout) ? ws.showLeft || ws.showRight : ws.showRight,
-    leftTabs: panelTabs(wsId, layout),
+    leftTabs: panelTabs(wsId, layout, aiHere(), !!ws.cmdSet),
     anim: {
       on: animateWs,
       available: animOn || animateWs,
@@ -2072,7 +2072,7 @@ function ModelingApp() {
   const tabLabel = (t: SideTab) => (t === "outliner" ? tr("menu.outliner") : t === "library" ? tr("menu.library") : t === "shapes" ? tr("shapes.tab") : t === "pages" ? tr("app.pages") : t === "floors" ? tr("arch.floorsTab") : t === "properties" ? tr("tab.properties") : t === "ai" ? tr("tab.ai") : tr("app.views"));
   // it runs a program on the computer: not in a browser, not on a phone
   const aiOn = aiHere();
-  const tabs = panelTabs(wsId, phoneUi ? "side" : layout, aiOn);
+  const tabs = panelTabs(wsId, phoneUi ? "side" : layout, aiOn, !!ws.cmdSet);
   const curTab = shownTab(tab, tabs);
   // the tray takes the place of the left panel (Components, Scenes and the Outliner are in it)
   const trayLeft = trayShown(layout, tray) && !inLayout && !phoneUi;

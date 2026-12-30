@@ -9,8 +9,10 @@ export const SIDE_TAB_KEY = "sketchcraft.sideTab";
 
 /** The tabs a layout shows: Vertical adds Properties to the left panel's tabs; the others keep them as they were.
  *  With `ai` (the desktop app, aipanel.tsx), the AI panel is the last tab in every workspace and layout. */
-export function panelTabs(ws: WorkspaceId, layout: Layout, ai = false): SideTab[] {
+export function panelTabs(ws: WorkspaceId, layout: Layout, ai = false, toolbars = false): SideTab[] {
   const tabs: SideTab[] = oneSidebar(layout) ? [...leftTabs(ws), "properties"] : [...leftTabs(ws)];
+  // the person's own bars (#atolye) sit beside Properties, and the AI panel stays last
+  if (toolbars) tabs.push("toolbars");
   return ai ? [...tabs, "ai"] : tabs;
 }
 
