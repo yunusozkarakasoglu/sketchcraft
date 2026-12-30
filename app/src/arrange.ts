@@ -4,7 +4,19 @@
 
 export type Edge = "left" | "right" | "top" | "bottom";
 /** floating at x, y (window px), or docked at an edge of the model, `n`th of what is there */
-export type Place = { at: "float"; x: number; y: number; w?: number; h?: number } | { at: Edge; n: number };
+export type Place =
+  | {
+      at: "float";
+      x: number;
+      y: number;
+      w?: number;
+      h?: number;
+      /** how many buttons sit side by side (a bar laid out by hand); unset: worked out from the width */
+      cols?: number;
+      /** stacked in one column, whatever the width */
+      vertical?: boolean;
+    }
+  | { at: Edge; n: number };
 export type PanelId = "left" | "right";
 export interface Arrangement {
   /** by the set's id */
@@ -47,7 +59,17 @@ const finite = (v: unknown): v is number => typeof v === "number" && Number.isFi
 function cleanPlace(raw: unknown, edges: readonly Edge[]): Place | null {
   if (!raw || typeof raw !== "object") return null;
   const p = raw as Record<string, unknown>;
-  if (p.at === "float") return finite(p.x) && finite(p.y) ? { at: "float", x: p.x, y: p.y, ...(finite(p.w) && finite(p.h) ? { w: p.w, h: p.h } : {}) } : null;
+  if (p.at === "float")
+    return finite(p.x) && finite(p.y)
+      ? {
+          at: "float",
+          x: p.x,
+          y: p.y,
+          ...(finite(p.w) && finite(p.h) ? { w: p.w, h: p.h } : {}),
+          ...(finite(p.cols) && p.cols >= 1 && p.cols <= 12 ? { cols: Math.round(p.cols) } : {}),
+          ...(p.vertical === true ? { vertical: true } : {}),
+        }
+      : null;
   return edges.includes(p.at as Edge) ? { at: p.at as Edge, n: finite(p.n) ? p.n : 0 } : null;
 }
 

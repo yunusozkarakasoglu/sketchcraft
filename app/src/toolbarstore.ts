@@ -17,6 +17,9 @@ export interface CustomBar {
   h?: number;
   /** pinned where it is: the grip no longer moves it */
   locked?: boolean;
+  /** hand-laid buttons: per row, and one column */
+  cols?: number;
+  vertical?: boolean;
 }
 
 const KEY = "sketchcraft.customBars";
@@ -60,6 +63,8 @@ export function cleanBars(raw: unknown): CustomBar[] {
       w: num(r.w, 80, 4000),
       h: num(r.h, 30, 3000),
       locked: r.locked === true,
+      cols: typeof r.cols === "number" && r.cols >= 1 && r.cols <= 12 ? Math.round(r.cols) : undefined,
+      vertical: r.vertical === true,
     });
   }
   return out;

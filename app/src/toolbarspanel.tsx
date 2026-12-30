@@ -183,6 +183,7 @@ export function CustomBarSet({
   onResize,
   onClose,
   onLock,
+  onLayout,
 }: {
   bar: CustomBar;
   arr: Arranger;
@@ -194,6 +195,8 @@ export function CustomBarSet({
   onClose: () => void;
   /** the padlock: pinned where it is */
   onLock: () => void;
+  /** the ⚙: buttons per row, or one column */
+  onLayout: (cols: number, vertical: boolean) => void;
 }) {
   // a bar dragged to an edge is drawn by ToolDocks, not here
   if (place.at !== "float") return null;
@@ -213,6 +216,7 @@ export function CustomBarSet({
   const { t } = useLocale();
   const tools = bar.groups.flat();
   if (!tools.length) return null;
+  const cols = bar.vertical ? 1 : (bar.cols ?? (bar.w ? Math.max(1, Math.floor((bar.w - 10) / 35)) : tools.length > 6 ? 4 : tools.length));
   return (
     <div className="tool-set float custom-bar" data-set={bar.id} role="group" aria-label={bar.name} style={{ left: place.x, top: place.y, width: bar.w, height: bar.h }}>
       {!bar.locked && <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />}
@@ -220,6 +224,9 @@ export function CustomBarSet({
         <span className="bar-title">{bar.name || t("tb.untitled")}</span>
         <button className={`bar-lock${bar.locked ? " on" : ""}`} onClick={onLock} title={bar.locked ? t("tb.unlock") : t("tb.lock")} aria-label={bar.locked ? t("tb.unlock") : t("tb.lock")} data-testid={`bar-lock-${bar.id}`}>
           {bar.locked ? "🔒" : "🔓"}
+        </button>
+        <button className={`bar-lock${bar.vertical ? " on" : ""}`} onClick={() => onLayout(bar.vertical ? (bar.cols ?? 3) : 1, !bar.vertical)} title={t("tb.layout")} aria-label={t("tb.layout")} data-testid={`bar-layout-${bar.id}`}>
+          ⚙
         </button>
         <button className="bar-close" onClick={onClose} title={t("tb.backTo")} aria-label={t("tb.backTo")} data-testid={`bar-close-${bar.id}`}>
           ✕
@@ -232,7 +239,7 @@ export function CustomBarSet({
           choose={look.choose}
           iconStyle={look.iconStyle}
           /* the same rule as the built-in bars: the width decides the columns, so a narrow bar is a column */
-          cols={bar.w ? Math.max(1, Math.floor((bar.w - 10) / 35)) : tools.length > 6 ? 4 : tools.length}
+          cols={cols}
           chip={look.chip}
         />
       </div>
