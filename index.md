@@ -67,6 +67,7 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 - `editWs({showLeft:false,showRight:false})` paneli kapatır; klasik `.no-left.no-right` kuralı ikisini birlikte ister.
 - `App.tsx`'te `split` adı **zaten** `arrange.ts`'in fonksiyonu; bölünmüş görünüm durumu bu yüzden `splitView` adında.
 - `ExtraButton.icon` **string** (data URL) ister, ReactNode değil; SVG'de `currentColor` `<img>` içinde çalışmaz.
+- `.scenes-bar` **ızgara öğesi olarak bırakılırsa** (has-scenes) otomatik yerleşimle sayfanın dibine düşer; mutlak konum + `.stage { margin-top: 86px }` doğru bileşim.
 - `panelTabs`'a yeni sekme eklerken **App.tsx'te iki çağrı** var (biri `leftTabs`, biri `tabs`); ikisi de güncellenmeli.
 - Yüzen setler yalnız `movable` iken çizilir (`pointer: fine` + genişlik > 800px) — küçük/headless pencerede görünmez.
 - Bölünmüş görünümde pane sayısı düzene göre 1/2/3/4; kameralar `quad.current.panes` içinde, ilk pane mevcut kamerayı korur.
