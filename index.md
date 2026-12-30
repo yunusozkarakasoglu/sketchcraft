@@ -62,6 +62,22 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 - Şartname: `files/Sketchcraft-Workspace-Raporu.md` (403 satır, prototipin davranış kuralları)
 - Prototip: `files/Dikey+Sekmeli+Sekiller+Arayuzu.tar.gz` (tek dosya React mock; yerleşim/davranış referansı)
 
+## Atölye (bu çatalın arayüzü)
+
+| Parça | Dosya |
+| --- | --- |
+| Çalışma alanı kaydı | `app/src/workspace.ts` (`atolye`: tools grupları, `layout:"web"`, `rail:"text"`, `scenesBar`, `cmdSet`) |
+| Düzen geçişi | `app/src/uselook.ts` (`switchWs` çalışma alanının `layout`ını uygular) |
+| Sahneler barı | `app/src/scenesbar.tsx` + `styles/_scenesbar.scss`; motor `rename_view` |
+| Yazılı dikey ray | `app/src/webrail.tsx` (`text` modu; aktif sekme ray üstünde, tekrar tık = kapat) |
+| Bölünmüş görünüm | `app/src/viewport/split.ts` (düzenler, kutular, tıklama, `PANE_VIEWS`, `SPLIT_RECTS`) + `Viewport.tsx` |
+| Panel görünüm menüsü | `Viewport.tsx` overlay (`.pane-label`, `.pane-views`) + `api.setView/fitOwners` |
+| Komut düğmeleri | `app/src/cmdbuttons.tsx` (`splitButtons`, `viewButtons`, SVG veri URL ikonlar) |
+| Malzemeler sekmesi | `App.tsx` `materialsTabEl` (`BuiltinMaterials` + `paintSwatches` + `texturesPanel`) |
+| Kullanıcı toolbar'ları | `toolbarstore.ts` (w/h/locked) + `toolbarspanel.tsx` (`ToolbarsPanel`, `CustomBarSet`) |
+| Yüzen bar denetimleri | `arranger.tsx` `FloatingSets` (ad + 🔒 + ✕ + köşe) · `arrange.ts` `hidden`/`pinned` |
+| AI görev store'u | `app/src/aichatstore.ts` (panel dışında sürer) + `aiconnection.tsx` (base url/model/anahtar/Dene/Kaydet/Düzenle) |
+
 ## Bilinen tuzaklar
 
 - **Yazılı ray**: `.web-pill` taban yüksekliği 23px'tir; dikey yazıda bu, kelimenin boyu olur → `height: auto` şart, yoksa metin kırpılır.

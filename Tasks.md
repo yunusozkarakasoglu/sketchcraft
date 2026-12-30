@@ -1,72 +1,36 @@
 # Tasks.md
 
-## Hedef 2 turu — Atölye arayüzü (kullanıcı istekleri)
+## Atölye arayüzü — durum (kullanıcı istekleri)
 
 | # | İş | Durum |
 | --- | --- | --- |
-| P4 | **Bölünmüş görünüm**: 4 düzen (2 sütun · sol sütun bölünmüş · sağ sütun bölünmüş · 2×2) + tek görünüm, panel başına kamera, görünüm çubuğunda ikonlu seçici | ✅ kod + test, derleme sürüyor |
-| P2 | Toolbar grubu başlığında **Düzenle** (satır × sütun, yatay/dikey) + **Kilit** | ⬜ |
-| P3 | Sürüklerken **hizalama kılavuzları** (kırmızı kenar/merkez, mavi eşit aralık) + ölçü etiketi | ⬜ |
-| P1 | **Kütüphane → Modeller \| Dokular/Materyaller**; malzeme seçimi kütüphaneden, ayarları Özellikler'de | ⬜ |
-| P5 | Hazır 6 çalışma alanını **tamamen kaldır**; kullanıcı kendi çalışma alanını (tema + araç seti + düzen) yaratır | ⬜ |
-| P6 | Panel içerikleri: Eklentiler toggle'ları, Görünümler | ⬜ |
+| A1 | Çalışma alanı `atolye` (araç grupları, kütüphane, web düzeni, yazılı ray) | ✅ |
+| A2 | Sahneler barı (header altı, tam genişlik; ekle/sil/adlandır/değişti/Görünümü güncelle) | ✅ |
+| A3 | Sağ sabit panel + dikey **yazılı** sekmeler (aç/kapat; aktif sekmeye tekrar tık = kapat) | ✅ |
+| A4 | Bölünmüş görünüm: 4 düzen (2 sütun · sol/sağ sütun bölünmüş · 2×2), panel başına kamera | ✅ |
+| A5 | Panel başına **görünüm menüsü** (6 yön + 4 izo 45° + alt + sığdır) ve **serbest döndürme** | ✅ |
+| A6 | Yüzen **görünüm ikon çubuğu** (6 yön · izo · 4 izo köşe · sığdır · seçiliye odak) | ✅ |
+| A7 | Geniş `.views` çubuğu Atölye'de kaldırıldı; sahneler kendi barında | ✅ |
+| A8 | LLM: panel dışında süren görev (sekme değişse de), yüzen YZ düğmesi, **seçime kilitli** görev | ✅ |
+| A9 | **Malzemeler** sekmesi (kütüphane + boya + dokular; Özellikler'den taşındı) | ✅ |
+| A10 | Her yüzen barlıkta **🔒 kilit / ✕ kapat / köşe boyutlandırma**; boyut = genişliğe göre sütun (dar = dikey) | ✅ |
+| A11 | Kullanıcı **Toolbars** sekmesi (oluştur/düzenle/göster-gizle/sil, ikon havuzu) | ✅ |
+| A12 | **Dock bölgeleri** (üst · sol · sağ · alt mavi alanlar) — barların bırakılabileceği yerler | ⬜ sıradaki |
+| A13 | Grup düzenleme: satır × sütun + yatay/dikey popup'ı | ⬜ |
+| A14 | Sürüklerken **hizalama kılavuz çizgileri** + ölçü etiketi | ⬜ |
+| A15 | Kütüphane alt sekmeleri (`Modeller \| Dokular/Materyaller`) + dinamik kategoriler | ⬜ |
+| A16 | Eklentiler sekmesi (toggle ↔ bar grupları) | ⬜ |
 
-## Faz 0 — Checkpoint ve derleme
+## Faz 0 — Kurulum ve derleme
 
-- [x] `libudev-dev` kuruldu (hidapi/SpaceMouse önkoşulu)
-- [x] Hafıza dosyaları güncellendi + commit + push (checkpoint)
-- [ ] `npm run tauri build -- --bundles appimage` → yeni AppImage
-- [ ] Yeni AppImage'ı `~/Applications/SketchCraft/` içine al, `~/.local/bin` bağlarını + `.desktop` yolunu güncelle
-- [ ] Uygulamada doğrula: **Atölye** çalışma alanı (sağ dikey yazılı ray) + **AI** sekmesi (Claude Code | API) + Ayarlar › AI
+- [x] Hazır sürümler kuruldu (SketchCraft v0.3.30 + RenderCraft v0.3.3), uçtan uca doğrulandı
+- [x] Kaynaktan derleme: `npm run tauri build -- --bundles appimage --config /tmp/tauri-local.json`
+      (imza adımı için `createUpdaterArtifacts:false`; AppImage `~/Applications/SketchCraft/yeni/`)
+- [x] `libudev-dev` (hidapi/SpaceMouse önkoşulu)
 
-## Faz 1 — Atölye çalışma alanı (iskelet) ✅
+## Tamamlanan (eski)
 
-- [x] `workspace.ts`: `atolye` kaydı + `layout?` ve `rail?` alanları
-- [x] `uselook.ts`: çalışma alanı kendi düzenini getirir
-- [x] `webrail.tsx` + `_web-layout.scss`: dikey **yazılı** ray (ikonsuz, aktif işaretli)
-- [x] `phoneui.tsx` STRIP + `paper.test.ts` kimlik listesi
-- [x] 16 dilde `app.ws.atolye.name` / `.blurb`
-
-## Faz 2 — Sahneler barı (üst şerit) ✅
-
-- [x] `core/src/commands`: `rename_view` + `core/tests/scene_delta.rs` testi
-- [x] Dikey yazılı ray: panel rayın **solunda**, ikonsuz, aktif sekmeye tekrar tık = kapat
-- [x] Sahne barı header altına sabitlendi (`has-scenes`), model 34 px aşağıda
-- [x] `app/src/scenesbar.tsx`: sekme listesi, `+ Yeni Sahne`, çift tık adlandır, `×` sil (son sahne silinmez)
-- [ ] Kaydetme: `SaveView` (eye/target/fov + `style` = Styles; `parallel`, `xray`, `notes`…)
-- [ ] "değişti" işareti + **Görünümü Güncelle**
-- [ ] Yalnız `atolye` düzeninde görünür (diğer çalışma alanları etkilenmez)
-- [ ] `styles/_scenesbar.scss`, locale (16 dil), test
-
-## Faz 3 — Özel yüzen barlar (Loft / Bezier / Push-Pull)
-
-- [ ] `app/src/floatbar.tsx`: tutamaç (nokta ızgara), serbest sürükleme, çift tık = varsayılan konum, z-index
-- [ ] **Loft** grubu: Loft (var), Süpürme = `followme` (var), Ray (loft `rails`), **Revolve → Faz 6**
-- [ ] **Bezier** grubu: `spline`/`bezier` araçları + kalem
-- [ ] **Push/Pull** grubu: `push`, `offset`, `followme`
-- [ ] Grup görünürlüğü Eklentiler toggle'larına bağlı (Faz 5 ile)
-
-## Faz 4 — Kullanıcı Toolbars paneli
-
-- [ ] İkon havuzu (TOOL_INFO + plugin butonları) → sepet, sırala, ayraç ekle
-- [ ] Konum: Alt / Üst / Sol / Sağ; Göster/Gizle, Düzenle, Sil
-- [ ] Saklama: `uselook` (kişisel tercih); float bar Faz 3 bileşenini yeniden kullanır
-
-## Faz 5 — Paneller
-
-- [ ] Kütüphane: **Dokular/Materyaller | Modeller** alt sekmeleri + ŞEKİLLER kategorisi (Katı/Delik mevcut)
-- [ ] **Eklentiler** sekmesi: arama + Tümü/Kurulu/Aktif + toggle (mevcut `enabled`) → Faz 3 gruplarını göster/gizle
-- [ ] **Görünümler** sekmesi + **Channel Box** grubu (tek Anahat kararı)
-
-## Faz 6 — Motor
-
-- [ ] `revolve` komutu: profil + eksen + açı + segments (`core/src/commands/` + `commands/command.rs` + Rust testi)
-- [ ] "line to surface" plugin'i: seçili profiller → `loft` (form + sonuç tablosu)
-
-## Tamamlanan
-
-- [x] Hazır sürüm kurulumu (SketchCraft + RenderCraft), uçtan uca doğrulama
-- [x] Kaynak klon + GitHub çatalı, `origin`/`upstream`, ilk commit/push
-- [x] Genişletme yüzeyi araştırması + 5 hedefin dosya eşlemesi
-- [x] **AI sağlayıcısı (hedef 2)**: `core/src/ai.rs`, CLI, `/ai/*` uçları, Tauri komutları, Ayarlar › AI, AI sekmesi sağlayıcı anahtarı; uçtan uca test (info → shape+paint → render)
-- [x] **Atölye faz 1 (hedef 5)**: workspace + yazılı dikey ray + düzen geçişi
+- [x] GitHub çatalı + `origin`/`upstream`, hafıza dosyaları, ilk commit
+- [x] AI sağlayıcısı: `core/src/ai.rs` (OpenAI-uyumlu, araç şeması MCP'den, agentscope kuralları), CLI `sketchcraft ai`,
+      köprü `/ai/*`, Tauri komutları, Ayarlar › AI = YZ sekmesinde düzenlenebilir bağlantı
+- [x] Atölye çalışma alanı + yazılı ray + düzen geçişi

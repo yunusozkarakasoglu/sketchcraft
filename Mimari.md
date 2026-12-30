@@ -82,3 +82,19 @@ CLI `ai` ───────┘        │
 | **Revolve** motor komutu olarak | Plugin'e özel kalmasın; CLI/MCP/UI aynı anda kazansın |
 | Yüzey grubunun adı **Loft** | Motorun gerçek adı (`loft.rs`, #27), Curviloft sadece esin kaynağı |
 | AI aracı olarak MCP şeması yeniden kullanıldı | Tek doğruluk kaynağı; yeni araç MCP'ye eklenince AI da kazanır |
+
+### Atölye katmanı (#atolye)
+
+```
+workspace.ts  ── atolye kaydı (tools, layout:"web", rail:"text", scenesBar, cmdSet)
+uselook.ts    ── switchWs: çalışma alanının düzenini uygular
+App.tsx       ── sahne barı, ray, paneller, yüzen setler (MAIN + atolye-views + atolye-views-bar + özel barlar)
+  ├─ FloatingSets (arranger.tsx): her yüzen sette ad + 🔒 + ✕ + köşe boyutlandırma; boyut Place.w/h
+  ├─ CustomBarSet (toolbarspanel.tsx): kullanıcı barları, aynı denetimler
+  └─ komut düğmeleri (cmdbuttons.tsx) EXTRA'ya kaydedilir → setlerde çalışır
+Viewport.tsx  ── split.ts düzenleri (N pane), panel kameraları, setView/fitOwners
+```
+
+**Kararlar:** (1) Atölye yeni bir Workspace, global Layout değil. (2) Sahne barı ızgara öğesi değil, mutlak konum +
+`stage { margin-top: 86px }`. (3) Panel açıkken `stage` sağdan panel kadar pay bırakır. (4) Boyutlandırılan barda
+sütun sayısı genişlikten hesaplanır (dar = dikey). (5) Yerleşik barların adları `useSetName` içinde eşlenir.
