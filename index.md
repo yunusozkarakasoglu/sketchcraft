@@ -30,7 +30,8 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 | AI araç şeması / çağrı | `core/src/mcp.rs` (`tools`, `handle_tool_call`), güvenlik `core/src/agentscope.rs` |
 | AI köprü uçları | `core/src/http.rs` → `/ai/config`, `/ai/test`, `/ai/ask` |
 | AI Tauri komutları | `app/src-tauri/src/lib.rs` → `ai_config`, `ai_config_set`, `ai_test`, `ai_ask` |
-| AI arayüzü | `app/src/apichat.tsx` (API sohbet), `app/src/aisettings.tsx` (Ayarlar › AI), `app/src/aipanel.tsx` (sağlayıcı anahtarı) |
+| AI bağlantısı (düzenlenebilir) | `app/src/aiconnection.tsx` — base URL · model · anahtar · **Dene** · **Kaydet** · **Düzenle**; hem YZ sekmesinde hem Ayarlar › AI'da aynı blok |
+| AI arayüzü | `app/src/apichat.tsx` (API sohbet), `app/src/aisettings.tsx` (Ayarlar › AI = aiconnection), `app/src/aipanel.tsx` (sağlayıcı anahtarı her dalda; ajan yoksa otomatik API) |
 | Claude Code sağlayıcısı | `app/src-tauri/src/agents.rs` + `app/src/agentchat.ts` |
 | **Çalışma alanı (workspace)** | `app/src/workspace.ts` → `WORKSPACES` (id, name, blurb, tools[], leftTab, showLeft/Right, dock, styles, `layout?`, `rail?`) |
 | Düzen (layout) | `app/src/uselook.ts` (`switchWs` çalışma alanının düzenini uygular), `Layout`: classic/floating/side/web/desktop |
