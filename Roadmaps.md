@@ -17,6 +17,7 @@
 | Bar ayarı kalıcı + öne gelme | ✅ |
 | Toolbar editörü KONUM + çerçevesiz bar | ✅ |
 | Boş alana tık = izometrik/sığdır | ✅ |
+| Bölge yönü kesin + bar adı etiketi | ✅ |
 | Hizalama kılavuz çizgileri | ⬜ sıradaki |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
