@@ -17,7 +17,8 @@
 | A11 | Kullanıcı **Toolbars** sekmesi (oluştur/düzenle/göster-gizle/sil, ikon havuzu) | ✅ |
 | A12 | **Dock bölgeleri** (üst · sol · sağ · alt mavi alanlar) — sürükleyince görünür, bırakınca bar oraya park eder | ✅ |
 | A13 | Grup düzenleme: satırdaki düğme sayısı + **yatay/dikey** (⚙ düğmesi, her barda) | ✅ |
-| A14 | Sürüklerken **hizalama kılavuz çizgileri** + ölçü etiketi | ⬜ sıradaki |
+| A14 | Bar ayarı sürükleyince korunur; örtüşen barlarda seçili olan öne gelir | ✅ |
+| A15 | Sürüklerken **hizalama kılavuz çizgileri** + ölçü etiketi | ⬜ sıradaki |
 | A15 | Kütüphane alt sekmeleri (`Modeller \| Dokular/Materyaller`) + dinamik kategoriler | ⬜ |
 | A16 | Eklentiler sekmesi (toggle ↔ bar grupları) | ⬜ |
 
