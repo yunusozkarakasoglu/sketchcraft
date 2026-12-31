@@ -258,6 +258,7 @@ export default {
   "tb.title": "Barras",
   "tb.layout": "Disposición",
   "tb.autoRows": "Cuántos caben en una fila lo decide el ancho de la barra",
+  "tb.oneLine": "Una línea: una fila de botones o una columna",
   "tb.cols": "Botones por fila",
   "tb.dir": "Dirección",
   "tb.horizontal": "Horizontal",

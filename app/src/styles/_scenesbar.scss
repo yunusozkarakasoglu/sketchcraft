@@ -564,9 +564,9 @@
     overflow: auto;
   }
 
-  .tool-body.wrap .tool-buttons,
+  /* one line, always (#atolye): a row of every button, or a single column; the bar scrolls rather than folding */
   .tool-buttons {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     max-width: 100%;
   }
 

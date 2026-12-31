@@ -258,6 +258,7 @@ export default {
   "tb.title": "Werkbalken",
   "tb.layout": "Knopindeling",
   "tb.autoRows": "Hoeveel er in een rij passen volgt de breedte van de balk",
+  "tb.oneLine": "Eén regel: een rij knoppen of één kolom",
   "tb.cols": "Knoppen per rij",
   "tb.dir": "Richting",
   "tb.horizontal": "Horizontaal",

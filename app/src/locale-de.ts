@@ -258,6 +258,7 @@ export default {
   "tb.title": "Werkzeugleisten",
   "tb.layout": "Schaltflächen-Layout",
   "tb.autoRows": "Wie viele in eine Zeile passen, folgt der Breite der Leiste",
+  "tb.oneLine": "Eine Linie: eine Reihe Schaltflächen oder eine Spalte",
   "tb.cols": "Schaltflächen pro Zeile",
   "tb.dir": "Richtung",
   "tb.horizontal": "Waagerecht",

@@ -258,6 +258,7 @@ export default {
   "tb.title": "Barre strumenti",
   "tb.layout": "Disposizione",
   "tb.autoRows": "Quanti stanno in una riga lo decide la larghezza della barra",
+  "tb.oneLine": "Una riga: una fila di pulsanti o una colonna",
   "tb.cols": "Pulsanti per riga",
   "tb.dir": "Direzione",
   "tb.horizontal": "Orizzontale",

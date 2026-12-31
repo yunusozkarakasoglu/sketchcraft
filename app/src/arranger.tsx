@@ -134,34 +134,8 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
         const wide = unit.kind === "set" ? { dx: Math.min(d.dx, 40), dy: Math.min(d.dy, 12) } : d;
         return arr.put(unit, { at: "float", ...reachable(d.x - wide.dx, d.y - wide.dy, window.innerWidth, window.innerHeight), ...(unit.kind === "panel" ? { w: d.w, h: d.h } : {}) });
       }
-      // an edge: park it inside that zone (a float place on the zone's line), so it works in every layout, Atölye's
-      // web layout included — the blue areas the person sees are where it lands (#atolye)
-      if (unit.kind === "set") {
-        const z = document.querySelector<HTMLElement>(`.dock-zone[data-zone="${d.to}"]`)?.getBoundingClientRect();
-        if (z) {
-          // the zone decides the arrangement, whatever the bar was set to (#atolye): the top and bottom bars take
-          // two rows, the side ones two columns, and a bar parked there is laid out that way
-          const horizontal = d.to === "top" || d.to === "bottom";
-          const count = d.tools?.length ?? 0;
-          // the bar's own setting wins: a bar set to two columns (or to one column) keeps that when it is parked;
-          // only a bar with no setting of its own takes the zone's (two rows across, two columns down) (#atolye)
-          const before = arr.a.sets[unit.id];
-          const kept = before && before.at === "float" ? before : null;
-          // the zone decides: the bottom and top bars run across (two rows), the side ones down (two columns) —
-          // whatever the bar was set to before it was dropped here (#atolye)
-          // across: two rows; down: one column (a second one only if the bar is sized wide enough by hand)
-          const cols = horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 1;
-          const vertical = !horizontal;
-          const w = d.w ?? 0;
-          const at = horizontal
-            ? { x: Math.max(z.left, Math.min(d.x - w / 2, z.right - 10)), y: z.top }
-            : d.to === "left"
-              ? { x: z.left, y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) }
-              : { x: z.right - (w || 0), y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) };
-          const size = kept?.w && kept?.h ? { w: kept.w, h: kept.h } : {};
-          return arr.put(unit, { at: "float", ...reachable(at.x, at.y, window.innerWidth, window.innerHeight), ...size, cols, vertical });
-        }
-      }
+      // dropping on an edge just leaves it floating where it was let go (#atolye: no dock panels)
+      if (unit.kind === "set") return arr.put(unit, { at: "float", ...reachable(d.x - (d.dx < 40 ? d.dx : 40), d.y - (d.dy < 12 ? d.dy : 12), window.innerWidth, window.innerHeight) });
       const there = [...document.querySelectorAll<HTMLElement>(`.tool-dock[data-edge="${d.to}"] > .tool-set`)].filter((s) => s.dataset.set !== unit.id).map((s) => s.getBoundingClientRect());
       arr.put(unit, { at: d.to, n: slot(d.x, d.y, d.to, there.map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))) });
     };
@@ -339,7 +313,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
               <SetBody
                 s={s}
                 look={look}
-                cols={place.vertical ? 1 : place.w ? Math.max(1, Math.floor((place.w - 10) / BUTTON)) : s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) > 6 ? 4 : Math.ceil(n / 2) : n}
+                cols={place.vertical ? 1 : n}
               />
             </div>
             {!pinned && <span className="bar-resize" onPointerDown={corner(s, place)} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${s.id}`} />}
@@ -461,40 +435,11 @@ export function ArrangeLayer({ arr, look, docks }: { arr: Arranger; look: SetLoo
   );
 }
 
-/**
- * The four places a bar can be parked (#atolye): thin strips along the top, left, right and bottom of the model view.
- * They are only seen while something is being dragged, so they cost nothing when nobody is arranging; dropping a bar
- * on one parks it there (the drop is handled in `Grip`'s end, by the zone's own box).
- */
-export function DockZones({ shown, onAdd }: { shown: Record<Edge, boolean>; onAdd: (e: Edge) => void }) {
-  const { drag } = useDrag();
-  const name = useSetName();
-  const { t } = useLocale();
-  return (
-    <div className={`dock-zones${drag ? " on" : ""}`} data-testid="dock-zones">
-      {EDGES.filter((e) => shown[e] || drag).map((e) => (
-        <div key={e} className={`dock-zone${shown[e] ? " open" : ""}`} data-zone={e} data-edge={e} aria-hidden={!drag}>
-          {shown[e] && (
-            <span className="dock-zone-head">
-              {name(`dock-${e}`)}
-              {/* the panel's own +: add a button to what is docked here (the editor, from the Toolbars tab) */}
-              <button type="button" className="dock-add" onClick={() => onAdd(e)} title={t("tb.addHere")} aria-label={t("tb.addHere")} data-testid={`dock-add-${e}`}>
-                +
-              </button>
-            </span>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** The little sheet under a bar's ⚙ (#atolye): how many buttons sit side by side, or one column. */
+/** The little sheet under a bar's ⚙ (#atolye): a single row, or a single column. Nothing else — the size is dragged. */
 function BarLayoutSheet({ vertical, onSet, onClose }: { vertical: boolean; onSet: (vertical: boolean) => void; onClose: () => void }) {
   const { t } = useLocale();
   return (
     <div className="bar-layout" data-testid="bar-layout-sheet">
-      {/* the count per row is not asked for: the bar's own width decides how many fit (drag its corner) */}
       <div className="seg" role="radiogroup" aria-label={t("tb.dir")}>
         <button role="radio" aria-checked={!vertical} className={!vertical ? "on" : ""} onClick={() => onSet(false)} data-testid="bar-layout-h">
           {t("tb.horizontal")}
@@ -503,7 +448,7 @@ function BarLayoutSheet({ vertical, onSet, onClose }: { vertical: boolean; onSet
           {t("tb.vertical")}
         </button>
       </div>
-      <p className="muted small">{t("tb.autoRows")}</p>
+      <p className="muted small">{t("tb.oneLine")}</p>
       <button className="btn small" onClick={onClose} data-testid="bar-layout-done">
         {t("tb.done")}
       </button>

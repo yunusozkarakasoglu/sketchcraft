@@ -258,6 +258,7 @@ export default {
   "tb.title": "Thanh công cụ",
   "tb.layout": "Bố trí nút",
   "tb.autoRows": "Số nút mỗi hàng theo bề rộng thanh",
+  "tb.oneLine": "Một hàng: dãy nút ngang hoặc một cột",
   "tb.cols": "Nút mỗi hàng",
   "tb.dir": "Hướng",
   "tb.horizontal": "Ngang",

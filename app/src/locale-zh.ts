@@ -258,6 +258,7 @@ export default {
   "tb.title": "工具栏",
   "tb.layout": "按钮布局",
   "tb.autoRows": "每行几个由工具栏宽度决定",
+  "tb.oneLine": "一行：按钮横排或单列",
   "tb.cols": "每行按钮数",
   "tb.dir": "方向",
   "tb.horizontal": "横排",

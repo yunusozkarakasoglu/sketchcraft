@@ -258,6 +258,7 @@ export default {
   "tb.title": "Paski narzędzi",
   "tb.layout": "Układ przycisków",
   "tb.autoRows": "Ile w rzędzie, decyduje szerokość paska",
+  "tb.oneLine": "Jeden rząd: przyciski w rzędzie lub jedna kolumna",
   "tb.cols": "Przyciski w rzędzie",
   "tb.dir": "Kierunek",
   "tb.horizontal": "Poziomo",

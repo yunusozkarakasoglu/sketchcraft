@@ -258,6 +258,7 @@ export default {
   "tb.title": "ツールバー",
   "tb.layout": "ボタン配置",
   "tb.autoRows": "1行にいくつ入るかはバーの幅で決まります",
+  "tb.oneLine": "1行：ボタンを横一列、または縦一列",
   "tb.cols": "1行のボタン数",
   "tb.dir": "方向",
   "tb.horizontal": "横",

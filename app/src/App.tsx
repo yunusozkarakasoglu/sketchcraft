@@ -124,7 +124,7 @@ import { ScenesBar } from "./scenesbar";
 import { SAVED_SCENE_MS, saveScene, showSceneTab } from "./scenesave";
 import { SAVE_SCENE } from "./emptymenu";
 import { setExtraButtons, Toolbar } from "./toolbar";
-import { ArrangeLayer, DockZones, FloatingSets, Grip, PanelHandle, panelStyle, ToolDocks, useArrangement, useDesktop, useSetName, type SetLook } from "./arranger";
+import { ArrangeLayer, FloatingSets, Grip, PanelHandle, panelStyle, ToolDocks, useArrangement, useDesktop, useSetName, type SetLook } from "./arranger";
 import { isMoved, MAIN, PLUGIN_SET, split, tracks, type Edge } from "./arrange";
 
 /** the set the Atölye command buttons live in (#atolye) */
@@ -563,24 +563,6 @@ function ModelingApp() {
   const [splitView, setSplitState] = useState<SplitLayout>(readSplit);
   /** the Materials tab's search box (#atolye) */
   const [matQ, setMatQ] = useState("");
-  /** which dock panels are shown (#atolye): kept, and switched from the Toolbars tab */
-  const [docks, setDocks] = useState<Record<"top" | "bottom" | "left" | "right", boolean>>(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem("sketchcraft.docks") ?? "null") as Partial<Record<string, boolean>> | null;
-      return { top: !!raw?.top, bottom: !!raw?.bottom, left: !!raw?.left, right: !!raw?.right };
-    } catch {
-      return { top: false, bottom: false, left: false, right: false };
-    }
-  });
-  const setDock = (e: "top" | "bottom" | "left" | "right", on: boolean) => {
-    const next = { ...docks, [e]: on };
-    setDocks(next);
-    try {
-      localStorage.setItem("sketchcraft.docks", JSON.stringify(next));
-    } catch {
-      /* private window */
-    }
-  };
   // the person's own bars: re-read when the Toolbars tab writes them
   const [customBarList, setCustomBarList] = useState<CustomBar[]>(() => readBars());
   useEffect(() => {
@@ -2613,7 +2595,7 @@ function ModelingApp() {
       <div id="side-tabpanel" role="tabpanel" aria-labelledby={`side-tab-${curTab}`} className={curTab === "properties" ? "inspector-body" : curTab === "ai" ? "section grow ai-tab" : "section grow"}>
         {curTab === "properties" && inspector}
         {curTab === "ai" && <AiPanel scene={scene} sel={sel} refresh={refresh} />}
-        {curTab === "toolbars" && <ToolbarsPanel arr={arr} docks={docks} onDock={(e, on) => setDock(e, on)} pluginButtons={[...pluginButtons, ...splitCmds, ...viewCmds]} />}
+        {curTab === "toolbars" && <ToolbarsPanel arr={arr} pluginButtons={[...pluginButtons, ...splitCmds, ...viewCmds]} />}
         {curTab === "materials" && materialsTabEl}
         {curTab === "pages" && <PagesPanel L={L} />}
         {curTab === "outliner" && outlinerEl}
@@ -3501,7 +3483,6 @@ function ModelingApp() {
 
       {phoneUi && !inLayout && <PhoneDock ws={wsId} tools={sorted.bar.flat()} extra={sorted.plugins.length ? barExtra : []} tool={tool} choose={(id) => chooseTool(id as Tool)} onCustomize={() => setShowWs(true)} />}
       {canDock && !inLayout && <ToolDocks sets={movedSets} arr={arr} look={setLook} />}
-      {movable && !inLayout && ws.cmdSet && <DockZones shown={docks} onAdd={() => chooseTab("toolbars")} />}
       {movable && !inLayout && <FloatingSets sets={movedSets} arr={arr} look={setLook} docks={canDock || !!ws.cmdSet} />}
       {movable && !inLayout &&
         customSets.map((c) => (

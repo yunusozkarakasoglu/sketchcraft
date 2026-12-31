@@ -258,6 +258,7 @@ export default {
   "tb.title": "Toolbarlar",
   "tb.layout": "Düğme düzeni",
   "tb.autoRows": "Satırdaki düğme sayısını barın genişliği belirler",
+  "tb.oneLine": "Tek satır: düğmeler yan yana ya da tek sütun",
   "tb.cols": "Satırdaki düğme",
   "tb.dir": "Yön",
   "tb.horizontal": "Yatay",
