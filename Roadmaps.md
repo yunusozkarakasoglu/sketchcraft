@@ -18,8 +18,9 @@
 | Toolbar editörü KONUM + çerçevesiz bar | ✅ |
 | Boş alana tık = izometrik/sığdır | ✅ |
 | Bölge yönü kesin + bar adı etiketi | ✅ |
-| Sabitleme panelleri + dikey 1 sütun | ✅ |
-| Hizalama kılavuz çizgileri | ⬜ sıradaki |
+| Paneller kaldırıldı; toolbarlar tek satır/tek sütun | ✅ |
+| Hizalama kılavuz çizgileri | ❌ iptal |
+| Sağ tık menüsü + düzenleme penceresi | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
