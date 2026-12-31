@@ -2701,7 +2701,16 @@ function ModelingApp() {
     bar: b,
     tools: b.groups.flat(),
     groups: b.groups,
-    place: arr.a.sets[b.id] ?? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth * 0.3) + i * 30), y: Math.max(96, window.innerHeight - 276 - i * 48) },
+    // where the editor said (Konum), unless the person has since dragged it somewhere
+    place:
+      arr.a.sets[b.id] ??
+      (b.dock === "top"
+        ? { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth / 2 - 220) + i * 24), y: 100 }
+        : b.dock === "left"
+          ? { at: "float" as const, x: 8, y: Math.max(96, Math.round(window.innerHeight / 2 - 120) + i * 24), vertical: true }
+          : b.dock === "right"
+            ? { at: "float" as const, x: Math.max(24, window.innerWidth - 120 - i * 24), y: Math.max(96, Math.round(window.innerHeight / 2 - 120)), vertical: true }
+            : { at: "float" as const, x: Math.max(24, Math.round(window.innerWidth / 2 - 220) + i * 24), y: Math.max(120, window.innerHeight - 150 - i * 56) }),
   }));
   const movedSets = [...sorted.sets, ...camSet, ...cmdSet, ...customSets.map((c) => ({ id: c.id, tools: c.tools, groups: c.groups, place: c.place })), ...(barPlace ? [{ id: MAIN, tools: sorted.bar[0] ?? [], groups: sorted.plugins.length ? [...sorted.bar, sorted.plugins] : sorted.bar, place: barPlace }] : [])];
   const chip = (

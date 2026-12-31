@@ -20,6 +20,8 @@ export interface CustomBar {
   /** hand-laid buttons: per row, and one column */
   cols?: number;
   vertical?: boolean;
+  /** where it starts out on the page: the four sides, as the editor's Konum asks (#atolye) */
+  dock?: "bottom" | "top" | "left" | "right";
 }
 
 const KEY = "sketchcraft.customBars";
@@ -65,6 +67,7 @@ export function cleanBars(raw: unknown): CustomBar[] {
       locked: r.locked === true,
       cols: typeof r.cols === "number" && r.cols >= 1 && r.cols <= 12 ? Math.round(r.cols) : undefined,
       vertical: r.vertical === true,
+      dock: r.dock === "top" || r.dock === "left" || r.dock === "right" ? r.dock : "bottom",
     });
   }
   return out;

@@ -32,7 +32,7 @@ export function ToolbarsPanel({ arr, pluginButtons }: { arr: Arranger; pluginBut
   };
 
   const add = () => {
-    const bar: CustomBar = { id: newBarId(bars), name: t("tb.newName"), shown: true, groups: [] };
+    const bar: CustomBar = { id: newBarId(bars), name: t("tb.newName"), shown: true, groups: [], dock: "bottom" };
     setEditing(bar);
   };
 
@@ -72,6 +72,24 @@ export function ToolbarsPanel({ arr, pluginButtons }: { arr: Arranger; pluginBut
           <span>{t("tb.name")}</span>
           <input value={editing.name} onChange={(e) => set({ ...editing, name: e.target.value })} maxLength={60} data-testid="tb-name" />
         </label>
+        {/* where the bar starts out: the four sides of the model; it stays floating there, and a drag moves it anywhere */}
+        <div className="field">
+          <span>{t("tb.position")}</span>
+          <div className="seg tb-pos" role="radiogroup" aria-label={t("tb.position")}>
+            {(["bottom", "top", "left", "right"] as const).map((d) => (
+              <button
+                key={d}
+                role="radio"
+                aria-checked={(editing.dock ?? "bottom") === d}
+                className={(editing.dock ?? "bottom") === d ? "on" : ""}
+                onClick={() => set({ ...editing, dock: d })}
+                data-testid={`tb-pos-${d}`}
+              >
+                {t(d === "bottom" ? "tb.pos.bottom" : d === "top" ? "tb.pos.top" : d === "left" ? "tb.pos.left" : "tb.pos.right")}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="tb-cart" data-testid="tb-cart">
           <div className="section-title sub">{t("tb.cart")}</div>
           {editing.groups.length === 0 && <p className="muted small">{t("tb.cartEmpty")}</p>}
