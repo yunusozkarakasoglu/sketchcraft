@@ -695,3 +695,41 @@
     font-size: 10px;
   }
 }
+
+/* The bars, SketchUp's way (#atolye): no frame and no title. The buttons sit on the model, and a small grip appears
+   under the pointer — that is the whole chrome. Its menu (click it) locks the bar, puts it away or flips it. */
+.tool-set.placed,
+.tool-set.custom-bar {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+
+  .bar-head {
+    display: none;
+  }
+
+  /* the grip: only under the pointer */
+  > .bar,
+  > .grip {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  &:hover > .bar,
+  &:hover > .grip,
+  &:focus-within > .bar,
+  &:focus-within > .grip {
+    opacity: 0.9;
+  }
+
+  /* the corner handle shows with the pointer too, and nothing else marks the bar */
+  .bar-resize {
+    opacity: 0;
+  }
+
+  &:hover .bar-resize,
+  &:focus-within .bar-resize {
+    opacity: 1;
+  }
+}

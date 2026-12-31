@@ -231,18 +231,6 @@ export function CustomBarSet({
       onMouseEnter={() => raiseBar(bar.id)}
     >
       {!bar.locked && <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />}
-      <div className="bar-head">
-        <span className="bar-title">{bar.name || t("tb.untitled")}</span>
-        <button className={`bar-lock${bar.locked ? " on" : ""}`} onClick={onLock} title={bar.locked ? t("tb.unlock") : t("tb.lock")} aria-label={bar.locked ? t("tb.unlock") : t("tb.lock")} data-testid={`bar-lock-${bar.id}`}>
-          {bar.locked ? "🔒" : "🔓"}
-        </button>
-        <button className={`bar-lock${bar.vertical ? " on" : ""}`} onClick={() => onLayout(!bar.vertical)} title={t("tb.layout")} aria-label={t("tb.layout")} data-testid={`bar-layout-${bar.id}`}>
-          ⚙
-        </button>
-        <button className="bar-close" onClick={onClose} title={t("tb.backTo")} aria-label={t("tb.backTo")} data-testid={`bar-close-${bar.id}`}>
-          ✕
-        </button>
-      </div>
       <div className="bar-body">
         <ToolButtons
           groups={bar.groups}

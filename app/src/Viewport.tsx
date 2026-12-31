@@ -6292,7 +6292,12 @@ export default function Viewport(props: Props) {
             if (L.scene?.editing != null && clicks.current < 2 && outsideOpen(e)) {
               st.current.steppedOut = true;
               void L.run({ cmd: "close" });
+              return;
             }
+            // a plain click on empty space puts the view back where it starts: isometric, framed on the whole
+            // model — the quickest way out of a tangle of orbits (#atolye)
+            view("iso");
+            fit();
           }
           return;
         }

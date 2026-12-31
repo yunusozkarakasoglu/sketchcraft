@@ -318,31 +318,6 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             onFocusCapture={() => raiseBar(s.id)}
             onMouseEnter={() => raiseBar(s.id)}
           >
-            <div className="bar-head">
-              <span className="bar-title">{name(s.id)}</span>
-              <button
-                className={`bar-lock${pinned ? " on" : ""}`}
-                onClick={() => arr.flags(s.id, { pinned: !pinned })}
-                title={pinned ? t("tb.unlock") : t("tb.lock")}
-                aria-label={pinned ? t("tb.unlock") : t("tb.lock")}
-                data-testid={`bar-lock-${s.id}`}
-              >
-                {pinned ? "🔒" : "🔓"}
-              </button>
-              <button
-                className={`bar-lock${editing === s.id ? " on" : ""}`}
-                onClick={() => setEditing(editing === s.id ? null : s.id)}
-                title={t("tb.layout")}
-                aria-label={t("tb.layout")}
-                aria-expanded={editing === s.id}
-                data-testid={`bar-layout-${s.id}`}
-              >
-                ⚙
-              </button>
-              <button className="bar-close" onClick={() => arr.flags(s.id, { hidden: true })} title={t("tb.backTo")} aria-label={t("tb.backTo")} data-testid={`bar-close-${s.id}`}>
-                ✕
-              </button>
-            </div>
             {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} />}
             {editing === s.id && (
               <BarLayoutSheet
@@ -442,6 +417,23 @@ export function ArrangeLayer({ arr, look, docks }: { arr: Arranger; look: SetLoo
       }, now?.at === "float"),
       ...(docks ? edgesFor(unit).map((e) => item(`arrange.${e}`, () => arr.put(unit, { at: e, n: 99 }), now?.at === e || (unit.kind === "panel" && !now && unit.home === e))) : []),
       item("arrange.back", () => arr.put(unit, null), undefined, !menu.moved),
+      // the simple things a bar's grip can do (#atolye): pin it, put it away, or flip its direction
+      ...(unit.kind === "set"
+        ? [
+            item(arr.a.pinned?.[unit.id] ? "tb.unlock" : "tb.lock", () => arr.flags(unit.id, { pinned: !arr.a.pinned?.[unit.id] })),
+            item("tb.backTo", () => arr.flags(unit.id, { hidden: true })),
+            item("tb.vertical", () => {
+              const now = arr.a.sets[unit.id];
+              const at = now && now.at === "float" ? now : { at: "float" as const, x: 40, y: 120 };
+              arr.put(unit, { at: "float", x: at.x, y: at.y, ...(at.w && at.h ? { w: at.w, h: at.h } : {}), vertical: true });
+            }),
+            item("tb.horizontal", () => {
+              const now = arr.a.sets[unit.id];
+              const at = now && now.at === "float" ? now : { at: "float" as const, x: 40, y: 120 };
+              arr.put(unit, { at: "float", x: at.x, y: at.y, ...(at.w && at.h ? { w: at.w, h: at.h } : {}), vertical: false });
+            }),
+          ]
+        : []),
       item("arrange.lock", () => arr.lock(true)),
       item("arrange.reset", arr.reset),
     ];
