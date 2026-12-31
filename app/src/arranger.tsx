@@ -138,9 +138,18 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
       if (unit.kind === "set") {
         const z = document.querySelector<HTMLElement>(`.dock-zone[data-zone="${d.to}"]`)?.getBoundingClientRect();
         if (z) {
-          const w = unit.kind === "set" ? (state.drag?.w ?? 0) : 0;
-          const along = d.to === "left" || d.to === "right" ? { x: z.left, y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) } : { x: Math.max(z.left, Math.min(d.x - w / 2, z.right - 10)), y: z.top };
-          return arr.put(unit, { at: "float", ...reachable(along.x, along.y, window.innerWidth, window.innerHeight) });
+          // the zone decides the arrangement, whatever the bar was set to (#atolye): the top and bottom bars take
+          // two rows, the side ones two columns, and a bar parked there is laid out that way
+          const horizontal = d.to === "top" || d.to === "bottom";
+          const count = d.tools?.length ?? 0;
+          const cols = horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 2;
+          const w = d.w ?? 0;
+          const at = horizontal
+            ? { x: Math.max(z.left, Math.min(d.x - w / 2, z.right - 10)), y: z.top }
+            : d.to === "left"
+              ? { x: z.left, y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) }
+              : { x: z.right - (w || 0), y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) };
+          return arr.put(unit, { at: "float", ...reachable(at.x, at.y, window.innerWidth, window.innerHeight), cols, vertical: !horizontal });
         }
       }
       const there = [...document.querySelectorAll<HTMLElement>(`.tool-dock[data-edge="${d.to}"] > .tool-set`)].filter((s) => s.dataset.set !== unit.id).map((s) => s.getBoundingClientRect());

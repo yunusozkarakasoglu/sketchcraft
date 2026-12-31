@@ -621,11 +621,12 @@
     opacity: 0.55;
   }
 
+  /* two lanes each: the top and bottom zones hold two rows of buttons, the side ones two columns */
   .dock-zone[data-zone="top"] {
     top: 0;
     left: 12%;
     right: 12%;
-    height: 46px;
+    height: 80px;
     border-top: 0;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
@@ -635,7 +636,7 @@
     bottom: 0;
     left: 12%;
     right: 12%;
-    height: 46px;
+    height: 80px;
     border-bottom: 0;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
@@ -645,7 +646,7 @@
     top: 10%;
     bottom: 10%;
     left: 0;
-    width: 46px;
+    width: 80px;
     border-left: 0;
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
@@ -655,7 +656,7 @@
     top: 10%;
     bottom: 10%;
     right: 0;
-    width: 46px;
+    width: 80px;
     border-right: 0;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
