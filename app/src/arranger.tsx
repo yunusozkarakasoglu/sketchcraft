@@ -103,7 +103,7 @@ const edgesFor = (u: Unit): Edge[] => (u.kind === "panel" ? ["left", "right"] : 
  * The handle of a tool set or a panel: drag it, or click it (or press Enter on it) for a menu. `of` finds the thing it
  * moves, from the handle; `docks` false: it can only float (the Web layout has no edges to dock at).
  */
-export function Grip({ unit, label, arr, of, className = "", tools, isMoved = false, docks = true }: { unit: Unit; label: string; arr: Arranger; of: string; className?: string; tools?: string[]; isMoved?: boolean; docks?: boolean }) {
+export function Grip({ unit, label, arr, of, className = "", tools, isMoved = false, docks = true, menu = true }: { unit: Unit; label: string; arr: Arranger; of: string; className?: string; tools?: string[]; isMoved?: boolean; docks?: boolean; /** a click opens the arrange menu (Atölye: no, only the bar\'s right-click menu) */ menu?: boolean }) {
   const { t } = useLocale();
   // a drag ends with a click on the handle: that one isn't for the menu
   const dragged = useRef(false);
@@ -159,7 +159,10 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
     el.addEventListener("pointercancel", cancel);
     window.addEventListener("keydown", key, true);
   };
-  const open = (x: number, y: number) => set({ menu: { unit, x, y, moved: isMoved } });
+  const open = (x: number, y: number) => {
+    if (!menu) return;
+    set({ menu: { unit, x, y, moved: isMoved } });
+  };
   const name = t("arrange.grip").replace("{name}", () => label);
   return (
     <button
@@ -259,7 +262,6 @@ function Dock({ edge, sets, arr, look }: { edge: Edge; sets: (ToolSet & { groups
 /** Tool sets floating over everything, each in a small palette of its own. */
 export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet & { groups?: string[][] })[]; arr: Arranger; look: SetLook; docks?: boolean }) {
   const name = useSetName();
-  const { t } = useLocale();
   /** which bar's layout sheet is open (#atolye), and nothing else */
   const [editing, setEditing] = useState<string | null>(null);
   /** the bar in front: touching one brings it above the others, so nothing usable stays buried */
@@ -267,23 +269,6 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
   /** the bar whose right-click menu is open, and the one whose edit sheet is (#atolye) */
   const [menuBar, setMenuBar] = useState<{ id: string; x: number; y: number } | null>(null);
   const [editBar, setEditBar] = useState<string | null>(null);
-  /** the corner handle: press, drag, keep the size (arrange.ts `Place` carries w and h) */
-  const corner = (s: ToolSet & { groups?: string[][] }, place: Extract<Place, { at: "float" }>) => (e: React.PointerEvent<HTMLSpanElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
-    const move = (m: PointerEvent) => {
-      const w = Math.max(80, Math.round(m.clientX - box.left));
-      const h = Math.max(30, Math.round(m.clientY - box.top));
-      arr.put({ kind: "set", id: s.id }, { ...place, w, h });
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  };
   return (
     <>
       {sets.map((s) => {
@@ -300,7 +285,8 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             data-set={s.id}
             role="group"
             aria-label={name(s.id)}
-            style={{ left: at.x, top: at.y, width: place.w, height: place.h, zIndex: barZ(s.id, front) }}
+            /* no size and no title: a bar is one row or one column, and nothing else marks it (#atolye) */
+            style={{ left: at.x, top: at.y, zIndex: barZ(s.id, front) }}
             onContextMenu={(e) => {
               e.preventDefault();
               raiseBar(s.id);
@@ -310,8 +296,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             onFocusCapture={() => raiseBar(s.id)}
             onMouseEnter={() => raiseBar(s.id)}
           >
-            {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} />}
-            <span className="bar-name" aria-hidden="true">{name(s.id)}</span>
+            {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} menu={false} />}
             {editing === s.id && (
               <BarLayoutSheet
                 vertical={!!place.vertical}
@@ -327,7 +312,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
               {/* hand-laid (cols/vertical) wins; else a sized bar spreads by its width, and a plain one by its buttons */}
               <SetBody s={withOff(s, arr.a.off?.[s.id])} look={look} cols={place.vertical ? 1 : n} />
             </div>
-            {!pinned && <span className="bar-resize" onPointerDown={corner(s, place)} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${s.id}`} />}
+
           </div>
         );
       })}

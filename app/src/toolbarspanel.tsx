@@ -219,20 +219,6 @@ export function CustomBarSet({
 }) {
   // a bar dragged to an edge is drawn by ToolDocks, not here
   if (place.at !== "float") return null;
-  // the corner handle: press, drag, keep the size (a bar narrower than its buttons wraps them)
-  const corner = (e: React.PointerEvent<HTMLSpanElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const el = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
-    const move = (m: PointerEvent) => onResize(m.clientX - el.left, m.clientY - el.top);
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  };
-  const { t } = useLocale();
   const tools = bar.groups.flat();
   const front = useFrontBar();
   if (!tools.length) return null;
@@ -244,13 +230,12 @@ export function CustomBarSet({
       data-set={bar.id}
       role="group"
       aria-label={bar.name}
-      style={{ left: place.x, top: place.y, width: bar.w, height: bar.h, zIndex: barZ(bar.id, front) }}
+      style={{ left: place.x, top: place.y, zIndex: barZ(bar.id, front) }}
       onPointerDownCapture={() => raiseBar(bar.id)}
       onFocusCapture={() => raiseBar(bar.id)}
       onMouseEnter={() => raiseBar(bar.id)}
     >
       {!bar.locked && <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />}
-      <span className="bar-name" aria-hidden="true">{bar.name || t("tb.untitled")}</span>
       <div className="bar-body">
         <ToolButtons
           groups={bar.groups}
@@ -262,7 +247,6 @@ export function CustomBarSet({
           chip={look.chip}
         />
       </div>
-      {!bar.locked && <span className="bar-resize" onPointerDown={corner} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${bar.id}`} />}
     </div>
   );
 }

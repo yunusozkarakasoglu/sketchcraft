@@ -734,19 +734,6 @@
   }
 }
 
-/* The bar's name, written small beside/above its buttons (#atolye): the whole title, no frame around it. */
-.tool-set.placed > .bar-name,
-.tool-set.custom-bar > .bar-name {
-  display: block;
-  padding: 0 6px 2px;
-  color: var(--muted);
-  font-family: var(--font);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  opacity: 0.75;
-}
 
 /* A dock panel that is switched on stays visible (not just while dragging), with its name and a + to add a button
    to whatever was dropped there (#atolye). */
@@ -905,4 +892,35 @@
       opacity: 0.55;
     }
   }
+}
+
+/* One line, always (#atolye): a row of buttons (a narrow bar scrolls sideways) or one column. Nothing else is drawn:
+   no frame, no title, no corner handle — the grip under the pointer is the only chrome. */
+.tool-set.placed,
+.tool-set.custom-bar {
+  display: flex;
+  align-items: center;
+  max-width: 92vw;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+
+  .bar-body {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .tool-buttons {
+    flex-wrap: nowrap;
+    max-width: none;
+  }
+}
+
+/* a column: the body runs down, and there is no sideways scrolling */
+.tool-set.placed.vertical .bar-body,
+.tool-set.custom-bar.vertical .bar-body {
+  overflow-x: hidden;
+  overflow-y: auto;
 }
