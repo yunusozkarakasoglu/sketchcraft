@@ -15,6 +15,8 @@
 | **Dock bölgeleri** (mavi alanlar: üst/sol/sağ/alt) | ✅ |
 | Grup düzenleme (satırdaki düğme sayısı, yatay/dikey) | ✅ |
 | Bar ayarı kalıcı + öne gelme | ✅ |
+| Toolbar editörü KONUM + çerçevesiz bar | ✅ |
+| Boş alana tık = izometrik/sığdır | ✅ |
 | Hizalama kılavuz çizgileri | ⬜ sıradaki |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
