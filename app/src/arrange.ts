@@ -27,6 +27,8 @@ export interface Arrangement {
   hidden?: Record<string, true>;
   /** sets pinned where they are: no grip, nothing drags them */
   pinned?: Record<string, true>;
+  /** buttons turned off in a set's edit sheet, by set id */
+  off?: Record<string, string[]>;
 }
 /** what is being moved: a tool set (or the whole bar, "main"), or a side panel */
 export type Unit = { kind: "set"; id: string } | { kind: "panel"; id: PanelId; /** the side it is usually on */ home: Edge };
@@ -97,6 +99,13 @@ export function cleanStore(raw: unknown): { locked: boolean; at: Record<string, 
     };
     a.hidden = flags((v as Arrangement).hidden);
     a.pinned = flags((v as Arrangement).pinned);
+    // the buttons switched off in a set's edit sheet: plain ids only
+    const off: Record<string, string[]> = {};
+    for (const [id, list] of Object.entries(((v as Arrangement).off ?? {}) as Record<string, unknown>).slice(0, 24)) {
+      if (!/^[\w-]{1,40}$/.test(id) || !Array.isArray(list)) continue;
+      off[id] = list.filter((x): x is string => typeof x === "string" && x.length < 120).slice(0, 200);
+    }
+    a.off = off;
     if (isMoved(a) || Object.keys(a.hidden).length || Object.keys(a.pinned).length) out.at[key] = a;
   }
   return out;

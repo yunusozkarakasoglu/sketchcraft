@@ -31,6 +31,8 @@ export interface Arranger {
   put: (u: Unit, to: Place | null) => void;
   /** put a set away, pin it, or bring it back (arrange.ts `flagged`) */
   flags: (id: string, f: { hidden?: boolean; pinned?: boolean }) => void;
+  /** the buttons switched off in a set's edit sheet (arrange.ts `off`) */
+  setOff: (id: string, off: string[]) => void;
   lock: (on: boolean) => void;
   /** this layout and workspace back to how it comes */
   reset: () => void;
@@ -60,6 +62,11 @@ export function useArrangement(key: string, on: boolean): Arranger {
     locked: store.locked,
     put: (u, to) => save((s) => ({ ...s, at: { ...s.at, [key]: moved(s.at[key] ?? NOWHERE, u, to) } })),
     flags: (id, f) => save((s) => ({ ...s, at: { ...s.at, [key]: flagged(s.at[key] ?? NOWHERE, id, f) } })),
+    setOff: (id, off) =>
+      save((s) => {
+        const a = s.at[key] ?? NOWHERE;
+        return { ...s, at: { ...s.at, [key]: { ...a, off: { ...(a.off ?? {}), [id]: off } } } };
+      }),
     lock: (locked) => save((s) => ({ ...s, locked })),
     reset: () => save((s) => ({ ...s, at: Object.fromEntries(Object.entries(s.at).filter(([k]) => k !== key)) })),
   };
@@ -257,6 +264,9 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
   const [editing, setEditing] = useState<string | null>(null);
   /** the bar in front: touching one brings it above the others, so nothing usable stays buried */
   const front = useFrontBar();
+  /** the bar whose right-click menu is open, and the one whose edit sheet is (#atolye) */
+  const [menuBar, setMenuBar] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [editBar, setEditBar] = useState<string | null>(null);
   /** the corner handle: press, drag, keep the size (arrange.ts `Place` carries w and h) */
   const corner = (s: ToolSet & { groups?: string[][] }, place: Extract<Place, { at: "float" }>) => (e: React.PointerEvent<HTMLSpanElement>) => {
     e.preventDefault();
@@ -291,6 +301,11 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             role="group"
             aria-label={name(s.id)}
             style={{ left: at.x, top: at.y, width: place.w, height: place.h, zIndex: barZ(s.id, front) }}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              raiseBar(s.id);
+              setMenuBar({ id: s.id, x: e.clientX, y: e.clientY });
+            }}
             onPointerDownCapture={() => raiseBar(s.id)}
             onFocusCapture={() => raiseBar(s.id)}
             onMouseEnter={() => raiseBar(s.id)}
@@ -310,17 +325,103 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             )}
             <div className="bar-body">
               {/* hand-laid (cols/vertical) wins; else a sized bar spreads by its width, and a plain one by its buttons */}
-              <SetBody
-                s={s}
-                look={look}
-                cols={place.vertical ? 1 : n}
-              />
+              <SetBody s={withOff(s, arr.a.off?.[s.id])} look={look} cols={place.vertical ? 1 : n} />
             </div>
             {!pinned && <span className="bar-resize" onPointerDown={corner(s, place)} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${s.id}`} />}
           </div>
         );
       })}
+      {menuBar && (
+        <BarMenu
+          x={menuBar.x}
+          y={menuBar.y}
+          onClose={() => setMenuBar(null)}
+          onPick={(what) => {
+            const set = sets.find((x) => x.id === menuBar.id);
+            const place = set?.place;
+            const float = place && place.at === "float" ? place : null;
+            setMenuBar(null);
+            if (what === "edit") return setEditBar(menuBar.id);
+            if (what === "remove") return arr.flags(menuBar.id, { hidden: true });
+            if (!float) return;
+            // a row or a column: one line, always (#atolye)
+            const size = float.w && float.h ? { w: float.w, h: float.h } : {};
+            arr.put({ kind: "set", id: menuBar.id }, { at: "float", x: float.x, y: float.y, ...size, vertical: what === "column" });
+          }}
+        />
+      )}
+      {editBar &&
+        (() => {
+          const set = sets.find((x) => x.id === editBar);
+          if (!set) return null;
+          const all = Array.from(new Set((set.groups ?? [set.tools]).flat()));
+          const off = arr.a.off?.[editBar] ?? [];
+          return (
+            <BarEdit
+              title={name(editBar)}
+              buttons={all}
+              isOff={(id) => off.includes(id)}
+              onToggle={(id) => arr.setOff(editBar, off.includes(id) ? off.filter((x) => x !== id) : [...off, id])}
+              onClose={() => setEditBar(null)}
+            />
+          );
+        })()}
     </>
+  );
+}
+
+/** The right-click menu of a bar (#atolye): a row, a column, the edit sheet, or put it away. */
+function BarMenu({ x, y, onPick, onClose }: { x: number; y: number; onPick: (what: "row" | "column" | "edit" | "remove") => void; onClose: () => void }) {
+  const { t } = useLocale();
+  useEffect(() => {
+    const away = () => onClose();
+    window.addEventListener("pointerdown", away, { once: true });
+    window.addEventListener("keydown", (e) => e.key === "Escape" && away(), { once: true });
+    return () => window.removeEventListener("pointerdown", away);
+  }, [onClose]);
+  return (
+    <div className="bar-menu" style={{ left: x, top: y }} role="menu" data-testid="bar-menu">
+      <button role="menuitem" onClick={() => onPick("row")} data-testid="bar-menu-row">
+        {t("tb.horizontal")}
+      </button>
+      <button role="menuitem" onClick={() => onPick("column")} data-testid="bar-menu-column">
+        {t("tb.vertical")}
+      </button>
+      <button role="menuitem" onClick={() => onPick("edit")} data-testid="bar-menu-edit">
+        {t("tb.edit")}
+      </button>
+      <span className="sep" />
+      <button role="menuitem" onClick={() => onPick("remove")} data-testid="bar-menu-remove">
+        {t("tb.backTo")}
+      </button>
+    </div>
+  );
+}
+
+/** A bar's edit sheet (#atolye): its buttons, the one in use in blue and the ones switched off dim; a click flips it. */
+function BarEdit({ title, buttons, isOff, onToggle, onClose }: { title: string; buttons: string[]; isOff: (id: string) => boolean; onToggle: (id: string) => void; onClose: () => void }) {
+  const { t } = useLocale();
+  return (
+    <div className="bar-edit-back" onPointerDown={onClose}>
+      <div className="bar-edit" role="dialog" aria-label={title} onPointerDown={(e) => e.stopPropagation()} data-testid="bar-edit">
+        <div className="bar-edit-head">
+          <b>{title}</b>
+          <button className="bar-close" onClick={onClose} aria-label={t("tb.done")}>
+            ✕
+          </button>
+        </div>
+        <div className="bar-edit-grid">
+          {buttons.map((id) => (
+            <button key={id} className={isOff(id) ? "off" : "on"} onClick={() => onToggle(id)} title={id} data-testid={`bar-edit-${id}`}>
+              {id.startsWith("cmd:") || id.startsWith("plugin:") ? id.split(".").pop() : id}
+            </button>
+          ))}
+        </div>
+        <button className="btn small" onClick={onClose}>
+          {t("tb.done")}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -455,3 +556,10 @@ function BarLayoutSheet({ vertical, onSet, onClose }: { vertical: boolean; onSet
     </div>
   );
 }
+
+/** A set without the buttons its edit sheet switched off. */
+const withOff = (s: ToolSet & { groups?: string[][] }, off: string[] | undefined): ToolSet & { groups?: string[][] } => {
+  if (!off?.length) return s;
+  const groups = (s.groups ?? [s.tools]).map((g) => g.filter((id) => !off.includes(id))).filter((g) => g.length);
+  return { ...s, groups, tools: groups.flat() };
+};
