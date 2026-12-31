@@ -747,3 +747,67 @@
   white-space: nowrap;
   opacity: 0.75;
 }
+
+/* A dock panel that is switched on stays visible (not just while dragging), with its name and a + to add a button
+   to whatever was dropped there (#atolye). */
+.dock-zones .dock-zone.open {
+  opacity: 0.28;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
+
+.dock-zone-head {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 10px;
+  pointer-events: auto;
+}
+
+.dock-zone[data-zone="top"] .dock-zone-head,
+.dock-zone[data-zone="bottom"] .dock-zone-head {
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.dock-zone[data-zone="left"] .dock-zone-head,
+.dock-zone[data-zone="right"] .dock-zone-head {
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+}
+
+.dock-add {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tb-docks .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

@@ -149,7 +149,8 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
           const kept = before && before.at === "float" ? before : null;
           // the zone decides: the bottom and top bars run across (two rows), the side ones down (two columns) —
           // whatever the bar was set to before it was dropped here (#atolye)
-          const cols = horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 2;
+          // across: two rows; down: one column (a second one only if the bar is sized wide enough by hand)
+          const cols = horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 1;
           const vertical = !horizontal;
           const w = d.w ?? 0;
           const at = horizontal
@@ -465,12 +466,24 @@ export function ArrangeLayer({ arr, look, docks }: { arr: Arranger; look: SetLoo
  * They are only seen while something is being dragged, so they cost nothing when nobody is arranging; dropping a bar
  * on one parks it there (the drop is handled in `Grip`'s end, by the zone's own box).
  */
-export function DockZones() {
+export function DockZones({ shown, onAdd }: { shown: Record<Edge, boolean>; onAdd: (e: Edge) => void }) {
   const { drag } = useDrag();
+  const name = useSetName();
+  const { t } = useLocale();
   return (
-    <div className={`dock-zones${drag ? " on" : ""}`} aria-hidden={!drag} data-testid="dock-zones">
-      {EDGES.map((e) => (
-        <div key={e} className="dock-zone" data-zone={e} data-edge={e} />
+    <div className={`dock-zones${drag ? " on" : ""}`} data-testid="dock-zones">
+      {EDGES.filter((e) => shown[e] || drag).map((e) => (
+        <div key={e} className={`dock-zone${shown[e] ? " open" : ""}`} data-zone={e} data-edge={e} aria-hidden={!drag}>
+          {shown[e] && (
+            <span className="dock-zone-head">
+              {name(`dock-${e}`)}
+              {/* the panel's own +: add a button to what is docked here (the editor, from the Toolbars tab) */}
+              <button type="button" className="dock-add" onClick={() => onAdd(e)} title={t("tb.addHere")} aria-label={t("tb.addHere")} data-testid={`dock-add-${e}`}>
+                +
+              </button>
+            </span>
+          )}
+        </div>
       ))}
     </div>
   );

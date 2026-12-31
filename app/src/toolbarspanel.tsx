@@ -20,7 +20,18 @@ interface PoolItem {
   icon?: string;
 }
 
-export function ToolbarsPanel({ arr, pluginButtons }: { arr: Arranger; pluginButtons: { id: string; name: string; icon: string }[] }) {
+export function ToolbarsPanel({
+  arr,
+  docks,
+  onDock,
+  pluginButtons,
+}: {
+  arr: Arranger;
+  /** which dock panels are on (#atolye) */
+  docks: Record<"top" | "bottom" | "left" | "right", boolean>;
+  onDock: (e: "top" | "bottom" | "left" | "right", on: boolean) => void;
+  pluginButtons: { id: string; name: string; icon: string }[];
+}) {
   const { t } = useLocale();
   const [bars, setBars] = useState<CustomBar[]>([]);
   const [editing, setEditing] = useState<CustomBar | null>(null);
@@ -152,6 +163,17 @@ export function ToolbarsPanel({ arr, pluginButtons }: { arr: Arranger; pluginBut
 
   return (
     <div className="tb-list" data-testid="toolbars-panel">
+      {/* the dock panels: shown or hidden from here, as the whole system starts with none (#atolye) */}
+      <div className="tb-docks" data-testid="tb-docks">
+        <div className="section-title sub">{t("tb.docks")}</div>
+        <div className="seg">
+          {(["top", "bottom", "left", "right"] as const).map((e) => (
+            <button key={e} className={docks[e] ? "on" : ""} aria-pressed={docks[e]} onClick={() => onDock(e, !docks[e])} data-testid={`tb-dock-${e}`}>
+              {t(e === "top" ? "tb.dock.top" : e === "bottom" ? "tb.dock.bottom" : e === "left" ? "tb.dock.left" : "tb.dock.right")}
+            </button>
+          ))}
+        </div>
+      </div>
       <button className="btn small primary" onClick={add} data-testid="tb-new">
         {t("tb.new")}
       </button>
