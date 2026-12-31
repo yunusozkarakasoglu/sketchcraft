@@ -147,8 +147,10 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
           // only a bar with no setting of its own takes the zone's (two rows across, two columns down) (#atolye)
           const before = arr.a.sets[unit.id];
           const kept = before && before.at === "float" ? before : null;
-          const cols = kept?.cols ?? (horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 2);
-          const vertical = kept?.vertical ?? !horizontal;
+          // the zone decides: the bottom and top bars run across (two rows), the side ones down (two columns) —
+          // whatever the bar was set to before it was dropped here (#atolye)
+          const cols = horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 2;
+          const vertical = !horizontal;
           const w = d.w ?? 0;
           const at = horizontal
             ? { x: Math.max(z.left, Math.min(d.x - w / 2, z.right - 10)), y: z.top }
@@ -319,6 +321,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             onMouseEnter={() => raiseBar(s.id)}
           >
             {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} />}
+            <span className="bar-name" aria-hidden="true">{name(s.id)}</span>
             {editing === s.id && (
               <BarLayoutSheet
                 vertical={!!place.vertical}

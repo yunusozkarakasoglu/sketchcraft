@@ -733,3 +733,17 @@
     opacity: 1;
   }
 }
+
+/* The bar's name, written small beside/above its buttons (#atolye): the whole title, no frame around it. */
+.tool-set.placed > .bar-name,
+.tool-set.custom-bar > .bar-name {
+  display: block;
+  padding: 0 6px 2px;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0.75;
+}

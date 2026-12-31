@@ -249,6 +249,7 @@ export function CustomBarSet({
       onMouseEnter={() => raiseBar(bar.id)}
     >
       {!bar.locked && <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />}
+      <span className="bar-name" aria-hidden="true">{bar.name || t("tb.untitled")}</span>
       <div className="bar-body">
         <ToolButtons
           groups={bar.groups}
