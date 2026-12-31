@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "선택 항목에 초점",
   "tb.title": "툴바",
   "tb.layout": "버튼 배치",
+  "tb.autoRows": "한 줄에 몇 개 들어갈지는 바의 너비가 정합니다",
   "tb.cols": "한 줄 버튼 수",
   "tb.dir": "방향",
   "tb.horizontal": "가로",

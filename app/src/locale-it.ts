@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Inquadra la selezione",
   "tb.title": "Barre strumenti",
   "tb.layout": "Disposizione",
+  "tb.autoRows": "Quanti stanno in una riga lo decide la larghezza della barra",
   "tb.cols": "Pulsanti per riga",
   "tb.dir": "Direzione",
   "tb.horizontal": "Orizzontale",

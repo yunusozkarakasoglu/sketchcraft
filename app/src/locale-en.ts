@@ -256,6 +256,7 @@ export default {
   "cmd.view.focus": "Focus the selection",
   "tb.title": "Toolbars",
   "tb.layout": "Button layout",
+  "tb.autoRows": "How many fit in a row follows the bar's width",
   "tb.cols": "Buttons per row",
   "tb.dir": "Direction",
   "tb.horizontal": "Horizontal",

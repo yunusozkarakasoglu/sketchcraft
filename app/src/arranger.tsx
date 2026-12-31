@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { ContextMenu, type MenuItem } from "./contextmenu";
 import { useLocale } from "./locale";
 import { ToolButtons } from "./toolbar";
+import { barZ, raiseBar, useFrontBar } from "./barfront";
 import { cleanStore, columns, docked, EDGES, flagged, MAIN, moved, NOWHERE, reachable, sideways, slot, target, type Arrangement, type Edge, type PanelId, type Place, type Rect, type ToolSet, type Unit } from "./arrange";
 
 const KEY = "sketchcraft.arrange";
@@ -142,14 +143,20 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
           // two rows, the side ones two columns, and a bar parked there is laid out that way
           const horizontal = d.to === "top" || d.to === "bottom";
           const count = d.tools?.length ?? 0;
-          const cols = horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 2;
+          // the bar's own setting wins: a bar set to two columns (or to one column) keeps that when it is parked;
+          // only a bar with no setting of its own takes the zone's (two rows across, two columns down) (#atolye)
+          const before = arr.a.sets[unit.id];
+          const kept = before && before.at === "float" ? before : null;
+          const cols = kept?.cols ?? (horizontal ? Math.max(1, Math.ceil(count / 2) || 1) : 2);
+          const vertical = kept?.vertical ?? !horizontal;
           const w = d.w ?? 0;
           const at = horizontal
             ? { x: Math.max(z.left, Math.min(d.x - w / 2, z.right - 10)), y: z.top }
             : d.to === "left"
               ? { x: z.left, y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) }
               : { x: z.right - (w || 0), y: Math.max(z.top, Math.min(d.y - (d.h || 0) / 2, z.bottom - 10)) };
-          return arr.put(unit, { at: "float", ...reachable(at.x, at.y, window.innerWidth, window.innerHeight), cols, vertical: !horizontal });
+          const size = kept?.w && kept?.h ? { w: kept.w, h: kept.h } : {};
+          return arr.put(unit, { at: "float", ...reachable(at.x, at.y, window.innerWidth, window.innerHeight), ...size, cols, vertical });
         }
       }
       const there = [...document.querySelectorAll<HTMLElement>(`.tool-dock[data-edge="${d.to}"] > .tool-set`)].filter((s) => s.dataset.set !== unit.id).map((s) => s.getBoundingClientRect());
@@ -271,6 +278,8 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
   const { t } = useLocale();
   /** which bar's layout sheet is open (#atolye), and nothing else */
   const [editing, setEditing] = useState<string | null>(null);
+  /** the bar in front: touching one brings it above the others, so nothing usable stays buried */
+  const front = useFrontBar();
   /** the corner handle: press, drag, keep the size (arrange.ts `Place` carries w and h) */
   const corner = (s: ToolSet & { groups?: string[][] }, place: Extract<Place, { at: "float" }>) => (e: React.PointerEvent<HTMLSpanElement>) => {
     e.preventDefault();
@@ -304,7 +313,10 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             data-set={s.id}
             role="group"
             aria-label={name(s.id)}
-            style={{ left: at.x, top: at.y, width: place.w, height: place.h }}
+            style={{ left: at.x, top: at.y, width: place.w, height: place.h, zIndex: barZ(s.id, front) }}
+            onPointerDownCapture={() => raiseBar(s.id)}
+            onFocusCapture={() => raiseBar(s.id)}
+            onMouseEnter={() => raiseBar(s.id)}
           >
             <div className="bar-head">
               <span className="bar-title">{name(s.id)}</span>
@@ -334,14 +346,12 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} />}
             {editing === s.id && (
               <BarLayoutSheet
-                cols={place.cols ?? (s.id === MAIN ? 3 : n > 4 ? (n > 12 ? 4 : Math.ceil(n / 2)) : n)}
                 vertical={!!place.vertical}
-                rows={Math.max(1, Math.ceil(n / Math.max(1, place.vertical ? 1 : place.cols ?? (s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) : n))))}
                 onClose={() => setEditing(null)}
-                onSet={(cols, vertical) => {
-                  // a layout by hand keeps the bar where it is; a vertical one is one column wide
+                onSet={(vertical) => {
+                  // only the direction is set by hand: how many fit in a row follows the bar's own width (#atolye)
                   const base = place.w ? { w: place.w, h: place.h } : {};
-                  arr.put({ kind: "set", id: s.id }, { at: "float", x: place.x, y: place.y, ...base, cols, vertical });
+                  arr.put({ kind: "set", id: s.id }, { at: "float", x: place.x, y: place.y, ...base, vertical });
                 }}
               />
             )}
@@ -350,7 +360,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
               <SetBody
                 s={s}
                 look={look}
-                cols={place.vertical ? 1 : (place.cols ?? (place.w ? Math.max(1, Math.floor((place.w - 10) / BUTTON)) : s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) > 6 ? 4 : Math.ceil(n / 2) : n))}
+                cols={place.vertical ? 1 : place.w ? Math.max(1, Math.floor((place.w - 10) / BUTTON)) : s.id === MAIN ? 3 : n > 4 ? Math.ceil(n / 2) > 6 ? 4 : Math.ceil(n / 2) : n}
               />
             </div>
             {!pinned && <span className="bar-resize" onPointerDown={corner(s, place)} title={t("tb.resize")} aria-label={t("tb.resize")} data-testid={`bar-resize-${s.id}`} />}
@@ -472,35 +482,20 @@ export function DockZones() {
 }
 
 /** The little sheet under a bar's ⚙ (#atolye): how many buttons sit side by side, or one column. */
-function BarLayoutSheet({ cols, vertical, rows, onSet, onClose }: { cols: number; vertical: boolean; rows: number; onSet: (cols: number, vertical: boolean) => void; onClose: () => void }) {
+function BarLayoutSheet({ vertical, onSet, onClose }: { vertical: boolean; onSet: (vertical: boolean) => void; onClose: () => void }) {
   const { t } = useLocale();
-  const [n, setN] = useState(vertical ? 1 : cols);
   return (
     <div className="bar-layout" data-testid="bar-layout-sheet">
-      <label className="field">
-        <span>{t("tb.cols")}</span>
-        <input
-          type="number"
-          min={1}
-          max={12}
-          value={n}
-          onChange={(e) => {
-            const v = Math.max(1, Math.min(12, Number(e.target.value) || 1));
-            setN(v);
-            onSet(v, v === 1);
-          }}
-          data-testid="bar-layout-cols"
-        />
-      </label>
+      {/* the count per row is not asked for: the bar's own width decides how many fit (drag its corner) */}
       <div className="seg" role="radiogroup" aria-label={t("tb.dir")}>
-        <button role="radio" aria-checked={!vertical} className={!vertical ? "on" : ""} onClick={() => onSet(n, false)} data-testid="bar-layout-h">
+        <button role="radio" aria-checked={!vertical} className={!vertical ? "on" : ""} onClick={() => onSet(false)} data-testid="bar-layout-h">
           {t("tb.horizontal")}
         </button>
-        <button role="radio" aria-checked={vertical} className={vertical ? "on" : ""} onClick={() => onSet(1, true)} data-testid="bar-layout-v">
+        <button role="radio" aria-checked={vertical} className={vertical ? "on" : ""} onClick={() => onSet(true)} data-testid="bar-layout-v">
           {t("tb.vertical")}
         </button>
       </div>
-      <p className="muted small">{t("tb.rows").replace("{n}", () => String(rows))}</p>
+      <p className="muted small">{t("tb.autoRows")}</p>
       <button className="btn small" onClick={onClose} data-testid="bar-layout-done">
         {t("tb.done")}
       </button>

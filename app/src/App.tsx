@@ -3487,7 +3487,7 @@ function ModelingApp() {
             onResize={(w, h) => saveCustomBar(resizeBar(c.bar, w, h))}
             onClose={() => saveCustomBar({ ...c.bar, shown: false })}
             onLock={() => saveCustomBar(toggleLock(c.bar))}
-            onLayout={(cols, vertical) => saveCustomBar({ ...c.bar, cols, vertical })}
+            onLayout={(vertical) => saveCustomBar({ ...c.bar, vertical })}
           />
         ))}
       {movable && <ArrangeLayer arr={arr} look={setLook} docks={canDock} />}

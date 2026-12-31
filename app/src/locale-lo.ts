@@ -256,6 +256,7 @@ export default {
   "cmd.view.focus": "ເນັ້ນສິ່ງທີ່ເລືອກ",
   "tb.title": "ແຖບເຄື່ອງມື",
   "tb.layout": "ການຈັດປຸ່ມ",
+  "tb.autoRows": "ຈຳນວນຕໍ່ແຖວຂຶ້ນກັບຄວາມກວ້າງຂອງແຖບ",
   "tb.cols": "ປຸ່ມຕໍ່ແຖວ",
   "tb.dir": "ທິດທາງ",
   "tb.horizontal": "ນອນ",

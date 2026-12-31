@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Selectie in beeld",
   "tb.title": "Werkbalken",
   "tb.layout": "Knopindeling",
+  "tb.autoRows": "Hoeveel er in een rij passen volgt de breedte van de balk",
   "tb.cols": "Knoppen per rij",
   "tb.dir": "Richting",
   "tb.horizontal": "Horizontaal",

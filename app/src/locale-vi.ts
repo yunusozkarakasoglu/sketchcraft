@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Tập trung vùng chọn",
   "tb.title": "Thanh công cụ",
   "tb.layout": "Bố trí nút",
+  "tb.autoRows": "Số nút mỗi hàng theo bề rộng thanh",
   "tb.cols": "Nút mỗi hàng",
   "tb.dir": "Hướng",
   "tb.horizontal": "Ngang",

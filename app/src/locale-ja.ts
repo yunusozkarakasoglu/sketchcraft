@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "選択にフォーカス",
   "tb.title": "ツールバー",
   "tb.layout": "ボタン配置",
+  "tb.autoRows": "1行にいくつ入るかはバーの幅で決まります",
   "tb.cols": "1行のボタン数",
   "tb.dir": "方向",
   "tb.horizontal": "横",

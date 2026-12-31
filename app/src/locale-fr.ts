@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Cadrer la sélection",
   "tb.title": "Barres d'outils",
   "tb.layout": "Disposition",
+  "tb.autoRows": "Le nombre par ligne suit la largeur de la barre",
   "tb.cols": "Boutons par ligne",
   "tb.dir": "Direction",
   "tb.horizontal": "Horizontal",

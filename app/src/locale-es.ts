@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Enfocar la selección",
   "tb.title": "Barras",
   "tb.layout": "Disposición",
+  "tb.autoRows": "Cuántos caben en una fila lo decide el ancho de la barra",
   "tb.cols": "Botones por fila",
   "tb.dir": "Dirección",
   "tb.horizontal": "Horizontal",

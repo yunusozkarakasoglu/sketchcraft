@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Auswahl fokussieren",
   "tb.title": "Werkzeugleisten",
   "tb.layout": "Schaltflächen-Layout",
+  "tb.autoRows": "Wie viele in eine Zeile passen, folgt der Breite der Leiste",
   "tb.cols": "Schaltflächen pro Zeile",
   "tb.dir": "Richtung",
   "tb.horizontal": "Waagerecht",

@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Seçilene odaklan",
   "tb.title": "Toolbarlar",
   "tb.layout": "Düğme düzeni",
+  "tb.autoRows": "Satırdaki düğme sayısını barın genişliği belirler",
   "tb.cols": "Satırdaki düğme",
   "tb.dir": "Yön",
   "tb.horizontal": "Yatay",

@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "โฟกัสสิ่งที่เลือก",
   "tb.title": "แถบเครื่องมือ",
   "tb.layout": "การจัดปุ่ม",
+  "tb.autoRows": "จำนวนต่อแถวขึ้นกับความกว้างของแถบ",
   "tb.cols": "ปุ่มต่อแถว",
   "tb.dir": "ทิศทาง",
   "tb.horizontal": "แนวนอน",

@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Skup na zaznaczeniu",
   "tb.title": "Paski narzędzi",
   "tb.layout": "Układ przycisków",
+  "tb.autoRows": "Ile w rzędzie, decyduje szerokość paska",
   "tb.cols": "Przyciski w rzędzie",
   "tb.dir": "Kierunek",
   "tb.horizontal": "Poziomo",

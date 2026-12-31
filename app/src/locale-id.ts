@@ -257,6 +257,7 @@ export default {
   "cmd.view.focus": "Fokus ke pilihan",
   "tb.title": "Bilah alat",
   "tb.layout": "Tata letak tombol",
+  "tb.autoRows": "Jumlah per baris mengikuti lebar bilah",
   "tb.cols": "Tombol per baris",
   "tb.dir": "Arah",
   "tb.horizontal": "Mendatar",
