@@ -5382,10 +5382,12 @@ export default function Viewport(props: Props) {
           // — the quickest way out of a tangle of orbits (#atolye). One click only clears the selection.
           const edited = L.scene?.editing != null;
           await L.run({ cmd: "close" });
-          // a reset needs BOTH clicks on empty space: one click to let go of a selection must never jump the view
-          const bothEmpty = emptyClicks.current >= 2;
-          emptyClicks.current = bothEmpty ? 0 : 1;
-          if (!edited && bothEmpty) {
+          // a reset needs TWO quick clicks, both on empty space: one click to let go of a selection must never move
+          // the view. The stamp of the last empty click is kept in ms (performance.now), so a slow pair is not one.
+          const now = performance.now();
+          const double = emptyClicks.current > 0 && now - emptyClicks.current < 400;
+          emptyClicks.current = double ? 0 : now;
+          if (!edited && double) {
             // split view: the pane the click was in goes isometric and is framed on the model — the other panes keep
             // their own cameras (moving only the live one is why the small panes looked wrong) (#atolye)
             if (quad.current.on) {
@@ -5411,6 +5413,7 @@ export default function Viewport(props: Props) {
       // replaces that click (#597: over a reference image, everything is on something)
       let before: Sel | undefined;
       if (he != null || h) {
+        emptyClicks.current = 0; // a click on something breaks the pair
         before = sel;
         if (he != null) L.setSel(combine(sel, { ...EMPTY, edges: curveOf(he) }, selMode(e)));
         else {
