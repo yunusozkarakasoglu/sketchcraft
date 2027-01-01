@@ -31,7 +31,7 @@ const pickWith = (chooseTool: (id: string) => void) => (id: string) => (EXTRA.ha
 
 const toolInfo = (id: string, language: Language) => (EXTRA.has(id) ? { name: translate(language, "toolbar.plugin").replace("{name}", () => String(EXTRA.get(id)!.name)), key: keyText(id) } : { ...TOOL_INFO[id as ToolId], name: translate(language, `tool.${id}`, TOOL_INFO[id as ToolId]?.name), key: keyText(`tool:${id}`) });
 /** The tool's icon: the worn skin's own image if it has one, else the built-in. */
-const icon = (id: string, style: ToolIconStyle) => {
+export const toolIcon = (id: string, style: ToolIconStyle) => {
   const ex = EXTRA.get(id);
   if (ex) return <img className="skin-icon plugin-icon" src={ex.icon} alt="" draggable={false} />;
   const img = skinIcon(id);
@@ -41,7 +41,7 @@ const icon = (id: string, style: ToolIconStyle) => {
 
 /** a tool's name (or a plugin button's), for the phone's strip of tools (phoneui.tsx) */
 export const toolName = (id: string, language: Language): string => toolInfo(id, language).name;
-export const ToolIcon = ({ id }: { id: string }) => <>{icon(id, "default")}</>;
+export const ToolIcon = ({ id }: { id: string }) => <>{toolIcon(id, "default")}</>;
 
 /** The buttons of some tool sets, in a grid `cols` wide (0: one long row that wraps), for the sets that were moved off the bar (#627). */
 export function ToolButtons({ groups, tool, choose: chooseTool, iconStyle, cols, chip }: { groups: string[][]; tool: string; choose: (id: string) => void; iconStyle: ToolIconStyle; cols: number; chip?: ReactNode }) {
@@ -57,7 +57,7 @@ export function ToolButtons({ groups, tool, choose: chooseTool, iconStyle, cols,
             return (
               <Fragment key={id}>
                 <button className={`tool ${tool === id ? "on" : ""}`} onClick={() => choose(id)} title={inf.key ? `${inf.name} (${inf.key})` : inf.name} aria-label={inf.name}>
-                  {icon(id, iconStyle)}
+                  {toolIcon(id, iconStyle)}
                 </button>
                 {id === "paint" && chip}
               </Fragment>
@@ -342,7 +342,7 @@ export function Toolbar({
             return (
               <Fragment key={id}>
                 <button className={`tool ${tool === id ? "on" : ""}`} onClick={() => choose(id)} title={inf.key ? `${inf.name} (${inf.key})` : inf.name} aria-label={inf.name}>
-                  {icon(id, iconStyle)}
+                  {toolIcon(id, iconStyle)}
                 </button>
                 {id === "paint" && paintShown && children}
               </Fragment>
@@ -361,7 +361,7 @@ export function Toolbar({
           >
             {activeHidden ? (
               <>
-                {icon(tool, iconStyle)}
+                {toolIcon(tool, iconStyle)}
                 <span className="more-n">+{hidden.length - 1}</span>
               </>
             ) : (
@@ -477,7 +477,7 @@ function MoreTools({
           const inf = info(id);
           return (
             <button key={id} role="option" aria-selected={i === at} className={`${i === at ? "at" : ""} ${tool === id ? "on" : ""}`} onMouseEnter={() => setAt(i)} onClick={() => choose(id)}>
-              {icon(id, iconStyle)}
+              {toolIcon(id, iconStyle)}
               <span>{inf.name}</span>
               {inf.key && <kbd>{inf.key}</kbd>}
             </button>

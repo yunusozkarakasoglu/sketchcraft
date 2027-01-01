@@ -8,6 +8,7 @@ import { ContextMenu, type MenuItem } from "./contextmenu";
 import { useLocale } from "./locale";
 import { ToolButtons } from "./toolbar";
 import { barZ, raiseBar, useFrontBar } from "./barfront";
+import { toolIcon } from "./toolbar";
 import { cleanStore, columns, docked, EDGES, flagged, MAIN, moved, NOWHERE, reachable, sideways, slot, target, type Arrangement, type Edge, type PanelId, type Place, type Rect, type ToolSet, type Unit } from "./arrange";
 
 const KEY = "sketchcraft.arrange";
@@ -140,7 +141,16 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
       // pointer let go of it (the grab offset is where the grip was held), not pushed anywhere (#atolye)
       const was = unit.kind === "set" ? arr.a.sets[unit.id] : null;
       const kept = was && was.at === "float" ? { ...(was.vertical ? { vertical: true } : {}), ...(was.cols ? { cols: was.cols } : {}) } : {};
-      const at = reachable(d.x - d.dx, d.y - d.dy, window.innerWidth, window.innerHeight);
+      let at = reachable(d.x - d.dx, d.y - d.dy, window.innerWidth, window.innerHeight);
+      // a bar let go on top of another slides beside it, so bars never bury each other (#atolye)
+      if (unit.kind === "set") {
+        const mine = { w: d.w || 220, h: d.h || 40 };
+        const others = [...document.querySelectorAll<HTMLElement>(".tool-set.placed, .tool-set.custom-bar")]
+          .filter((el) => el.dataset.set !== unit.id)
+          .map((el) => el.getBoundingClientRect());
+        const hits = (x: number, y: number) => others.some((r) => x < r.right + 8 && x + mine.w > r.left - 8 && y < r.bottom + 8 && y + mine.h > r.top - 8);
+        for (let i = 0; i < 24 && hits(at.x, at.y); i++) at = reachable(at.x + 24, at.y, window.innerWidth, window.innerHeight);
+      }
       if (d.to === "float") return arr.put(unit, { at: "float", ...at, ...kept, ...(unit.kind === "panel" ? { w: d.w, h: d.h } : {}) });
       // a set let go over an edge simply stays where it was dropped (no dock panels in Atölye)
       if (unit.kind === "set") return arr.put(unit, { at: "float", ...at, ...kept });
@@ -412,7 +422,8 @@ function BarEdit({ title, buttons, isOff, onToggle, onClose }: { title: string; 
         <div className="bar-edit-grid">
           {buttons.map((id) => (
             <button key={id} className={isOff(id) ? "off" : "on"} onClick={() => onToggle(id)} title={id} data-testid={`bar-edit-${id}`}>
-              {id.startsWith("cmd:") || id.startsWith("plugin:") ? id.split(".").pop() : id}
+              {/* the button's own icon, as it is drawn on the bar (toolbar.tsx `toolIcon`) */}
+              {toolIcon(id, "default")}
             </button>
           ))}
         </div>
