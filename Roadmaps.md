@@ -1,5 +1,7 @@
 # Roadmaps.md
 
+**Durum:** Atölye arayüzünün toolbar/panel/çift tık işleri tamam; sıradaki: izometrik görünümün eksen yönü (kırmızı yatay, mavi dikey), kütüphane alt sekmeleri + dinamik kategoriler, Eklentiler sekmesi.
+
 ## Aktif: Atölye (kendi çalışma alanımız)
 
 | Adım | Durum |

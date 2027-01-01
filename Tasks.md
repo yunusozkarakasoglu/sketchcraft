@@ -2,6 +2,8 @@
 
 ## Atölye arayüzü — durum (kullanıcı istekleri)
 
+**Son durum (özet):** toolbarlar tek satır/tek sütun, yön `bardir.ts`'te bar id'siyle; sağ tık menüsü (Yatay/Dikey/Düzenle/Kilitle/Kaldır); düzenleme penceresi ikonlu (mavi= açık, soluk=kapalı); çift boş tık → izometrik + ortalama (tarayıcı `dblclick`); sağ panel min 392 px; bölünmüş görünümde panel rotate düzeltildi; sağ panelde **Malzemeler** ve **Toolbarlar** sekmeleri; AI: arka planda görev + yüzen YZ düğmesi + seçime kilitli görev.
+
 | # | İş | Durum |
 | --- | --- | --- |
 | A1 | Çalışma alanı `atolye` (araç grupları, kütüphane, web düzeni, yazılı ray) | ✅ |
