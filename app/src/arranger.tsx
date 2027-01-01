@@ -220,12 +220,11 @@ export interface SetLook {
   chip: ReactNode;
 }
 
-function SetBody({ s, look, cols }: { s: ToolSet & { groups?: string[][] }; look: SetLook; cols?: number }) {
-  // no `cols` (a bar the person sized themselves): the buttons wrap by width instead of a fixed grid
-  const grid = cols ? ({ "--tool-cols": cols } as React.CSSProperties) : undefined;
+function SetBody({ s, look }: { s: ToolSet & { groups?: string[][] }; look: SetLook }) {
+  // one row or one column, decided by the bar's direction (its CSS), never by a count: no grid, no wrapping
   return (
-    <div className={`tool-body${cols ? " grid" : " wrap"}`} style={grid}>
-      <ToolButtons groups={s.groups ?? [s.tools]} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={cols ?? 0} chip={look.chip} />
+    <div className="tool-body">
+      <ToolButtons groups={s.groups ?? [s.tools]} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={0} chip={look.chip} />
     </div>
   );
 }
@@ -264,7 +263,7 @@ function Dock({ edge, sets, arr, look }: { edge: Edge; sets: (ToolSet & { groups
       {sets.map((s) => (
         <div key={s.id} className="tool-set" data-set={s.id}>
           <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved />
-          <SetBody s={s} look={look} cols={cols} />
+          <SetBody s={s} look={look} />
         </div>
       ))}
     </div>
@@ -290,7 +289,6 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
         // the buttons switched off in the edit sheet are not drawn, and the bar is sized by what is left: a hidden
         // button must not leave an empty place behind (#atolye)
         const shown = withOff(s, arr.a.off?.[s.id]);
-        const n = (shown.groups ?? [shown.tools]).flat().length;
         const pinned = !!arr.a.pinned?.[s.id];
         const place = { ...s.place };
         return (
@@ -327,7 +325,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             )}
             <div className="bar-body">
               {/* hand-laid (cols/vertical) wins; else a sized bar spreads by its width, and a plain one by its buttons */}
-              <SetBody s={shown} look={look} cols={place.vertical ? 1 : n} />
+              <SetBody s={shown} look={look} />
             </div>
 
           </div>

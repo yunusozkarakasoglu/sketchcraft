@@ -586,19 +586,7 @@
   }
 }
 
-/* A sized bar (one the person dragged out) lays its buttons in a grid of as many columns as its width allows: a
-   narrow bar is a single column, so dragging it tall makes the buttons stack, the way they were laid out. */
-.tool-set.placed .bar-body .tool-buttons.grid,
-.tool-set.custom-bar .tool-buttons.grid {
-  display: grid;
-  grid-template-columns: repeat(var(--tool-cols, 1), 35px);
-  justify-content: start;
-  align-content: start;
 
-  .tool-group {
-    display: contents;
-  }
-}
 
 /* The dock zones (#atolye): the four strips a dragged bar can be parked in. Hidden until a drag starts, then they
    show as the blue areas — with the pointer's own edge lit. */
@@ -1001,4 +989,26 @@
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
+}
+
+/* ONE row or ONE column, whatever groups the buttons came in (#atolye). The set's own groups are made invisible
+   (`display: contents`), so the buttons of every group line up in the same single row; a vertical bar stacks them in
+   one column. No grid, no width maths — a hidden button simply is not there. */
+.tool-set.placed .tool-buttons,
+.tool-set.custom-bar .tool-buttons {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: none;
+  gap: 2px;
+
+  .tool-group {
+    display: contents;
+  }
+}
+
+.tool-set.placed.vertical .tool-buttons,
+.tool-set.custom-bar.vertical .tool-buttons {
+  flex-direction: column;
 }
