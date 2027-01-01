@@ -27,6 +27,7 @@
 | Tutamaç solda, çakışma kaydırma, ikonlu düzenleme | ✅ |
 | Tutamaç satır içi sabit + bırakma konumu tek adım | ✅ |
 | Dinamik bar boyutu (gizlenen simge boşluk bırakmaz) | ✅ |
+| Tek satır kesin kuralı (çok gruplu setler dahil) | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
