@@ -22,6 +22,7 @@
 | A16 | Bırakılan **bölge yönü kesin** (sol/sağ dikey, üst/alt yatay) + bar adı etiket olarak | ✅ |
 | A17 | ~~Sabitleme panelleri~~ kaldırıldı; toolbarlar **tek satır / tek sütun** | ✅ |
 | A18 | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
+| A27 | Dikey bar gerçekten dikey (float yerleşimi `vertical` korunuyor) · **dönme ataleti kapalı** · sıfırlama **çift tık** · sağ panel **%20 geniş** | ✅ |
 | A26 | Yatay bar **tek satır** (gruplar `display: contents`); grid/cols yolu kaldırıldı — yeni barlarda da aynı hata olmaz | ✅ |
 | A25 | Gizlenen simge **boşluk bırakmıyor**: bar boyutu görünür simge sayısına göre dinamik | ✅ |
 | A24 | Tutamaç konumu **satır içi stille sabit** (yatay=solda, dikey=üstte) · bırakma **tek adım** (bıraktığın yer) | ✅ |

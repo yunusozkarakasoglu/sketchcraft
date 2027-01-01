@@ -28,6 +28,7 @@
 | Tutamaç satır içi sabit + bırakma konumu tek adım | ✅ |
 | Dinamik bar boyutu (gizlenen simge boşluk bırakmaz) | ✅ |
 | Tek satır kesin kuralı (çok gruplu setler dahil) | ✅ |
+| Dikey bar, dönme ataleti, çift tık sıfırlama, geniş panel | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
