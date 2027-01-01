@@ -22,6 +22,7 @@
 | A16 | Bırakılan **bölge yönü kesin** (sol/sağ dikey, üst/alt yatay) + bar adı etiket olarak | ✅ |
 | A17 | ~~Sabitleme panelleri~~ kaldırıldı; toolbarlar **tek satır / tek sütun** | ✅ |
 | A18 | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
+| A20 | Bar yalnız **tek satır / tek sütun**; başlık, boyutlandırma, tutamaç menüsü kaldırıldı (menü = sağ tık) | ✅ |
 | A19 | Bara **sağ tık menüsü** (Yatay · Dikey · Düzenle · Kaldır) + **düzenleme penceresi** (mavi = açık, soluk = kapalı) | ✅ |
 | A17 | Boş alana tık → görünüm izometrik + ortala | ✅ |
 | A15 | Kütüphane alt sekmeleri (`Modeller \| Dokular/Materyaller`) + dinamik kategoriler | ⬜ |

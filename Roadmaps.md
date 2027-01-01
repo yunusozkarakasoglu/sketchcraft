@@ -21,6 +21,7 @@
 | Paneller kaldırıldı; toolbarlar tek satır/tek sütun | ✅ |
 | Hizalama kılavuz çizgileri | ❌ iptal |
 | Sağ tık menüsü + düzenleme penceresi | ✅ |
+| Tek satır/sütun, çerçevesiz, başlıksız, boyutsuz bar | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
