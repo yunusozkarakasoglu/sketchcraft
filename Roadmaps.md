@@ -22,6 +22,7 @@
 | Hizalama kılavuz çizgileri | ❌ iptal |
 | Sağ tık menüsü + düzenleme penceresi | ✅ |
 | Tek satır/sütun, çerçevesiz, başlıksız, boyutsuz bar | ✅ |
+| Tutamaç konumu (solda/üstte), sağ menü düzeltmesi, Kilitle | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
