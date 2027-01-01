@@ -3,13 +3,13 @@
 // own beside the model, never over it. Kept per layout and workspace; Window › Reset arrangement puts it all back.
 // A desktop pointer only: phones and tablets keep their layout. The sums are in arrange.ts.
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { ContextMenu, type MenuItem } from "./contextmenu";
 import { useLocale } from "./locale";
 import { ToolButtons } from "./toolbar";
 import { barZ, raiseBar, useFrontBar } from "./barfront";
 import { toolIcon } from "./toolbar";
-import { cleanStore, columns, docked, EDGES, flagged, MAIN, moved, NOWHERE, reachable, sideways, slot, target, type Arrangement, type Edge, type PanelId, type Place, type Rect, type ToolSet, type Unit } from "./arrange";
+import { cleanStore, docked, EDGES, flagged, MAIN, moved, NOWHERE, reachable, slot, target, type Arrangement, type Edge, type PanelId, type Place, type Rect, type ToolSet, type Unit } from "./arrange";
 
 const KEY = "sketchcraft.arrange";
 /** a fine pointer, and a window with room for it */
@@ -229,7 +229,6 @@ function SetBody({ s, look }: { s: ToolSet & { groups?: string[][] }; look: SetL
   );
 }
 
-const BUTTON = 35;
 
 /** The strips beside the model that hold docked tool sets (none is drawn where nothing is docked). */
 export function ToolDocks({ sets, arr, look }: { sets: (ToolSet & { groups?: string[][] })[]; arr: Arranger; look: SetLook }) {
@@ -247,17 +246,6 @@ function Dock({ edge, sets, arr, look }: { edge: Edge; sets: (ToolSet & { groups
   const name = useSetName();
   const { t } = useLocale();
   const box = useRef<HTMLDivElement>(null);
-  const [tall, setTall] = useState(Infinity);
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el || sideways(edge)) return;
-    const measure = () => setTall(el.clientHeight);
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    measure();
-    return () => ro.disconnect();
-  }, [edge]);
-  const cols = sideways(edge) ? 0 : columns(sets.flatMap((s) => s.groups ?? [s.tools]), tall - 20 * sets.length, BUTTON, 14);
   return (
     <div className="tool-dock" data-edge={edge} ref={box} role="group" aria-label={t(`arrange.${edge}`)}>
       {sets.map((s) => (
