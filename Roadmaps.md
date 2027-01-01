@@ -29,6 +29,7 @@
 | Dinamik bar boyutu (gizlenen simge boşluk bırakmaz) | ✅ |
 | Tek satır kesin kuralı (çok gruplu setler dahil) | ✅ |
 | Dikey bar, dönme ataleti, çift tık sıfırlama, geniş panel | ✅ |
+| Custom bar sağ menüsü, aktif panele çift tık, panel min genişlik | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 

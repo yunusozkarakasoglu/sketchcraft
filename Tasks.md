@@ -22,6 +22,7 @@
 | A16 | Bırakılan **bölge yönü kesin** (sol/sağ dikey, üst/alt yatay) + bar adı etiket olarak | ✅ |
 | A17 | ~~Sabitleme panelleri~~ kaldırıldı; toolbarlar **tek satır / tek sütun** | ✅ |
 | A18 | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
+| A28 | Dikey bar (custom barlarda da sağ tık menüsü) · split görünümde çift tık **aktif panele** izometrik · sağ panel **min 392px** | ✅ |
 | A27 | Dikey bar gerçekten dikey (float yerleşimi `vertical` korunuyor) · **dönme ataleti kapalı** · sıfırlama **çift tık** · sağ panel **%20 geniş** | ✅ |
 | A26 | Yatay bar **tek satır** (gruplar `display: contents`); grid/cols yolu kaldırıldı — yeni barlarda da aynı hata olmaz | ✅ |
 | A25 | Gizlenen simge **boşluk bırakmıyor**: bar boyutu görünür simge sayısına göre dinamik | ✅ |
