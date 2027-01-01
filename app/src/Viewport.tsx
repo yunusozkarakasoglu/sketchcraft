@@ -1942,7 +1942,7 @@ export default function Viewport(props: Props) {
     // a pane that was a flat (orthographic) view is turned into a perspective one when the person works in it: orbiting
     // an orthographic camera with the view's up vector is what made the model tip and behave oddly (#atolye)
     if (p.cam instanceof THREE.OrthographicCamera) {
-      const o = p.cam as THREE.OrthographicCamera;
+      const o = p.cam as unknown as THREE.OrthographicCamera;
       const pp = new THREE.PerspectiveCamera(40, (o.right - o.left) / Math.max(1, o.top - o.bottom), 0.05, 100000);
       pp.position.copy(o.position);
       pp.quaternion.copy(o.quaternion);
@@ -1953,7 +1953,7 @@ export default function Viewport(props: Props) {
     }
     const flat = p.cam instanceof THREE.OrthographicCamera;
     if (flat) {
-      T.ortho.copy(p.cam as THREE.OrthographicCamera);
+      T.ortho.copy(p.cam as unknown as THREE.OrthographicCamera);
       // the parallel camera is framed from the perspective one (syncOrtho): keep them together
       T.persp.position.copy(T.ortho.position);
       T.persp.quaternion.copy(T.ortho.quaternion);
