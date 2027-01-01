@@ -24,6 +24,7 @@
 | Tek satır/sütun, çerçevesiz, başlıksız, boyutsuz bar | ✅ |
 | Tutamaç konumu (solda/üstte), sağ menü düzeltmesi, Kilitle | ✅ |
 | Bırakılan yer + yön korunması (snap yok) | ✅ |
+| Tutamaç solda, çakışma kaydırma, ikonlu düzenleme | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
