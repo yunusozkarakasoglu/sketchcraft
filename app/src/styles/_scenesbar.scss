@@ -924,3 +924,28 @@
   overflow-x: hidden;
   overflow-y: auto;
 }
+
+/* The grip sits where a bar starts (#atolye): the far left of a row, the top of a column. */
+.tool-set.placed,
+.tool-set.custom-bar {
+  > .bar,
+  > .grip {
+    order: -1;
+    flex: none;
+  }
+}
+
+.tool-set.placed.vertical,
+.tool-set.custom-bar.vertical {
+  flex-direction: column;
+  align-items: flex-start;
+
+  > .bar,
+  > .grip {
+    align-self: center;
+  }
+
+  .tool-buttons {
+    flex-direction: column;
+  }
+}

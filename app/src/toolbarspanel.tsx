@@ -226,7 +226,7 @@ export function CustomBarSet({
   const cols = bar.vertical ? 1 : tools.length;
   return (
     <div
-      className="tool-set float custom-bar"
+      className={`tool-set float custom-bar${bar.vertical ? " vertical" : ""}`}
       data-set={bar.id}
       role="group"
       aria-label={bar.name}

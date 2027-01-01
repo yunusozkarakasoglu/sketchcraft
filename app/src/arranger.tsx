@@ -281,7 +281,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
         return (
           <div
             key={s.id}
-            className={`tool-set float placed${pinned ? " pinned" : ""}`}
+            className={`tool-set float placed${pinned ? " pinned" : ""}${place.vertical ? " vertical" : ""}`}
             data-set={s.id}
             role="group"
             aria-label={name(s.id)}
@@ -320,6 +320,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
         <BarMenu
           x={menuBar.x}
           y={menuBar.y}
+          pinned={!!arr.a.pinned?.[menuBar.id]}
           onClose={() => setMenuBar(null)}
           onPick={(what) => {
             const set = sets.find((x) => x.id === menuBar.id);
@@ -328,10 +329,10 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             setMenuBar(null);
             if (what === "edit") return setEditBar(menuBar.id);
             if (what === "remove") return arr.flags(menuBar.id, { hidden: true });
+            if (what === "pin") return arr.flags(menuBar.id, { pinned: !arr.a.pinned?.[menuBar.id] });
             if (!float) return;
             // a row or a column: one line, always (#atolye)
-            const size = float.w && float.h ? { w: float.w, h: float.h } : {};
-            arr.put({ kind: "set", id: menuBar.id }, { at: "float", x: float.x, y: float.y, ...size, vertical: what === "column" });
+            arr.put({ kind: "set", id: menuBar.id }, { at: "float", x: float.x, y: float.y, vertical: what === "column" });
           }}
         />
       )}
@@ -356,13 +357,22 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
 }
 
 /** The right-click menu of a bar (#atolye): a row, a column, the edit sheet, or put it away. */
-function BarMenu({ x, y, onPick, onClose }: { x: number; y: number; onPick: (what: "row" | "column" | "edit" | "remove") => void; onClose: () => void }) {
+function BarMenu({ x, y, onPick, onClose, pinned }: { x: number; y: number; onPick: (what: "row" | "column" | "edit" | "remove" | "pin") => void; onClose: () => void; pinned: boolean }) {
   const { t } = useLocale();
   useEffect(() => {
-    const away = () => onClose();
-    window.addEventListener("pointerdown", away, { once: true });
-    window.addEventListener("keydown", (e) => e.key === "Escape" && away(), { once: true });
-    return () => window.removeEventListener("pointerdown", away);
+    const box = document.querySelector(".bar-menu");
+    // close on a press outside the menu: a press on one of its own buttons must reach it (that is why the first
+    // version's Yatay/Dikey did nothing — the press closed the menu before the click landed)
+    const down = (e: PointerEvent) => {
+      if (!box || !box.contains(e.target as Node)) onClose();
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("keydown", key);
+    };
   }, [onClose]);
   return (
     <div className="bar-menu" style={{ left: x, top: y }} role="menu" data-testid="bar-menu">
@@ -374,6 +384,9 @@ function BarMenu({ x, y, onPick, onClose }: { x: number; y: number; onPick: (wha
       </button>
       <button role="menuitem" onClick={() => onPick("edit")} data-testid="bar-menu-edit">
         {t("tb.edit")}
+      </button>
+      <button role="menuitem" onClick={() => onPick("pin")} data-testid="bar-menu-pin">
+        {pinned ? t("tb.unlock") : t("tb.lock")}
       </button>
       <span className="sep" />
       <button role="menuitem" onClick={() => onPick("remove")} data-testid="bar-menu-remove">
