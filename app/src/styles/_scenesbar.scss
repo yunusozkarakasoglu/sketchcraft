@@ -281,7 +281,7 @@
 
 .tb-pool-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 4px;
   padding: 6px 0;
 
@@ -308,16 +308,13 @@
     }
 
     img {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
     }
 
-    small {
-      font-size: 9px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    svg {
+      width: 22px;
+      height: 22px;
     }
   }
 }

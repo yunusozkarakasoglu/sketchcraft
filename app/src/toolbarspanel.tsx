@@ -7,7 +7,7 @@ import { barZ, raiseBar, useFrontBar } from "./barfront";
 import { setVertical, useBarDir } from "./bardir";
 import { viewIcon } from "./cmdbuttons";
 import { TOOL_INFO } from "./workspace";
-import { ToolButtons } from "./toolbar";
+import { ToolButtons, toolIcon } from "./toolbar";
 import { useLocale } from "./locale";
 import { addButton, flatButtons, moveButton, newBarId, readBars, removeButton, writeBars, type CustomBar } from "./toolbarstore";
 import { SPLIT_LAYOUTS } from "./viewport/split";
@@ -123,9 +123,9 @@ export function ToolbarsPanel({ arr, pluginButtons }: { arr: Arranger; pluginBut
               <summary>{p.title}</summary>
               <div className="tb-pool-grid">
                 {p.items.map((it) => (
-                  <button key={it.id} className={here.includes(it.id) ? "on" : ""} title={it.name} onClick={() => set(addButton(editing, it.id))}>
-                    {it.icon ? <img src={it.icon} alt="" /> : <em>{it.name.slice(0, 2)}</em>}
-                    <small>{it.name}</small>
+                  <button key={it.id} className={here.includes(it.id) ? "on" : ""} title={it.name} aria-label={it.name} onClick={() => set(addButton(editing, it.id))} data-testid={`pool-${it.id}`}>
+                    {/* the button's own icon, as it will be drawn on the bar — no names here, the title says it */}
+                    {it.icon ? <img src={it.icon} alt="" /> : toolIcon(it.id, "default")}
                   </button>
                 ))}
               </div>
