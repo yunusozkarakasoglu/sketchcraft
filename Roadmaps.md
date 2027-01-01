@@ -26,6 +26,7 @@
 | Bırakılan yer + yön korunması (snap yok) | ✅ |
 | Tutamaç solda, çakışma kaydırma, ikonlu düzenleme | ✅ |
 | Tutamaç satır içi sabit + bırakma konumu tek adım | ✅ |
+| Dinamik bar boyutu (gizlenen simge boşluk bırakmaz) | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 

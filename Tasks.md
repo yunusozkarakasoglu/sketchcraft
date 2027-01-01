@@ -22,6 +22,7 @@
 | A16 | Bırakılan **bölge yönü kesin** (sol/sağ dikey, üst/alt yatay) + bar adı etiket olarak | ✅ |
 | A17 | ~~Sabitleme panelleri~~ kaldırıldı; toolbarlar **tek satır / tek sütun** | ✅ |
 | A18 | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
+| A25 | Gizlenen simge **boşluk bırakmıyor**: bar boyutu görünür simge sayısına göre dinamik | ✅ |
 | A24 | Tutamaç konumu **satır içi stille sabit** (yatay=solda, dikey=üstte) · bırakma **tek adım** (bıraktığın yer) | ✅ |
 | A23 | Tutamaç yatayda **solda** (satır düzeni sabit) · çakışan bar **yanına kayar** · düzenleme penceresi **ikonlarla** | ✅ |
 | A22 | Bar bıraktığın yerde kalır (snap yok) + **dikey/yatay ayarı sürüklerken korunur** | ✅ |
