@@ -287,7 +287,10 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
         if (s.place.at !== "float") return null;
         if (arr.a.hidden?.[s.id]) return null; // put away with its ×: back from the Toolbars tab
         const at = reachable(s.place.x, s.place.y, window.innerWidth, window.innerHeight);
-        const n = (s.groups ?? [s.tools]).flat().length;
+        // the buttons switched off in the edit sheet are not drawn, and the bar is sized by what is left: a hidden
+        // button must not leave an empty place behind (#atolye)
+        const shown = withOff(s, arr.a.off?.[s.id]);
+        const n = (shown.groups ?? [shown.tools]).flat().length;
         const pinned = !!arr.a.pinned?.[s.id];
         const place = { ...s.place };
         return (
@@ -324,7 +327,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             )}
             <div className="bar-body">
               {/* hand-laid (cols/vertical) wins; else a sized bar spreads by its width, and a plain one by its buttons */}
-              <SetBody s={withOff(s, arr.a.off?.[s.id])} look={look} cols={place.vertical ? 1 : n} />
+              <SetBody s={shown} look={look} cols={place.vertical ? 1 : n} />
             </div>
 
           </div>

@@ -919,6 +919,13 @@
   .tool-buttons {
     flex-wrap: nowrap;
     max-width: none;
+    width: max-content;
+  }
+
+  /* the grid takes exactly the space of the buttons it holds: no empty tracks for hidden ones */
+  .tool-buttons.grid {
+    width: max-content;
+    grid-auto-rows: 35px;
   }
 }
 
