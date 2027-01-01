@@ -30,6 +30,7 @@
 | Tek satır kesin kuralı (çok gruplu setler dahil) | ✅ |
 | Dikey bar, dönme ataleti, çift tık sıfırlama, geniş panel | ✅ |
 | Custom bar sağ menüsü, aktif panele çift tık, panel min genişlik | ✅ |
+| bardir.ts (yön deposu) + pane rotate düzeltmeleri | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
