@@ -61,7 +61,7 @@ import { closedPartOf, FACE_TOOLS } from "./viewport/closedpart";
 import { FrameWatch } from "./viewport/framewatch";
 import { FrameGovernor, LIVE_BASE_EXPOSURE, LIVE_PRESETS, effectiveQuality, exposureOf, liveFill, liveStyles, qualityOf, type LiveStats } from "./viewport/live";
 import { LiveRig, LiveSky } from "./viewport/liverig";
-import { PANE_DIRS, paneLabel, type PaneName } from "./viewport/quad";
+import { PANE_DIRS, isFlatView, paneLabel, type PaneName } from "./viewport/quad";
 import { PANE_VIEWS, paneAtPoint, splitBoxes, type PaneView, type SplitLayout } from "./viewport/split";
 import { FACE_OFFSET, FACE_OFFSET_UNDER_PICTURES, PICTURE_OFFSET } from "./viewport/depth";
 import { FIT_RADIUS_FLOOR, MAX_PERSPECTIVE_NEAR, MIN_ZOOM_DISTANCE, fitDistance, fitRadius, perspectiveNear } from "./viewport/fit";
@@ -686,9 +686,9 @@ export default function Viewport(props: Props) {
           const c = i === q.active ? cam : p.cam;
           return paneLabel(look(c), flat(c));
         });
-        // every pane orbits: a Top pane turned by hand becomes a free view (its label follows where it looks),
-        // so no pane is a dead picture (#atolye)
-        controls.enableRotate = true;
+        // the default behaviour, as it comes: an axis view (Top, Front...) pans and zooms but does not orbit; every
+        // other pane orbits (#atolye)
+        controls.enableRotate = !isFlatView(names[q.active], flat(cam));
         if (names.join() !== paneNamesNow.join()) {
           paneNamesNow = names;
           setPaneNames(names);
@@ -1960,18 +1960,6 @@ export default function Viewport(props: Props) {
     was.cam = T.camera.clone();
     was.target.copy(T.controls.target);
     const p = q.panes[i];
-    // a pane that was a flat (orthographic) view is turned into a perspective one when the person works in it: orbiting
-    // an orthographic camera with the view's up vector is what made the model tip and behave oddly (#atolye)
-    if (p.cam instanceof THREE.OrthographicCamera) {
-      const o = p.cam as unknown as THREE.OrthographicCamera;
-      const pp = new THREE.PerspectiveCamera(40, (o.right - o.left) / Math.max(1, o.top - o.bottom), 0.05, 100000);
-      pp.position.copy(o.position);
-      pp.quaternion.copy(o.quaternion);
-      pp.up.copy(o.up);
-      pp.updateProjectionMatrix();
-      p.cam = pp;
-      p.name = "persp";
-    }
     const flat = p.cam instanceof THREE.OrthographicCamera;
     if (flat) {
       T.ortho.copy(p.cam as unknown as THREE.OrthographicCamera);
@@ -2075,6 +2063,8 @@ export default function Viewport(props: Props) {
     } else {
       const p = new THREE.PerspectiveCamera(40, el.clientWidth / Math.max(el.clientHeight, 1), 0.05, 100000);
       p.position.copy(c).addScaledVector(dir, dist);
+      // Z is up: without this the blue axis leans and the red one is not level (#atolye)
+      p.up.set(0, 0, 1);
       p.lookAt(c);
       p.updateProjectionMatrix();
       q.panes[i] = { name: "persp", cam: p, target: c.clone() };

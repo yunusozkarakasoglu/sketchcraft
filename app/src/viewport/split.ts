@@ -133,7 +133,9 @@ export interface PaneView {
 
 const ISO = Math.SQRT1_2;
 export const PANE_VIEWS: PaneView[] = [
-  { id: "iso", key: "menu.view.iso", dir: [1, -1, 1], flat: false },
+  // the view SketchUp opens with: the red axis runs across the screen and blue stands upright, so the eye sits in the
+  // X = 0 plane, a little above the model's middle (#atolye)
+  { id: "iso", key: "menu.view.iso", dir: [0, -1, 0.55], flat: false },
   { id: "iso-sw", key: "vp.iso.sw", dir: [-ISO, -ISO, ISO], flat: false },
   { id: "iso-se", key: "vp.iso.se", dir: [ISO, -ISO, ISO], flat: false },
   { id: "iso-ne", key: "vp.iso.ne", dir: [ISO, ISO, ISO], flat: false },
