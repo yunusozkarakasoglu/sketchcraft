@@ -136,13 +136,14 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
       set({ drag: null });
       if (!d || !drop) return;
       if (d.to === "home") return arr.put(unit, null);
-      if (d.to === "float") {
-        // floating, a wide bar becomes a palette: keep it under the pointer
-        const wide = unit.kind === "set" ? { dx: Math.min(d.dx, 40), dy: Math.min(d.dy, 12) } : d;
-        return arr.put(unit, { at: "float", ...reachable(d.x - wide.dx, d.y - wide.dy, window.innerWidth, window.innerHeight), ...(unit.kind === "panel" ? { w: d.w, h: d.h } : {}) });
-      }
-      // dropping on an edge just leaves it floating where it was let go (#atolye: no dock panels)
-      if (unit.kind === "set") return arr.put(unit, { at: "float", ...reachable(d.x - (d.dx < 40 ? d.dx : 40), d.y - (d.dy < 12 ? d.dy : 12), window.innerWidth, window.innerHeight) });
+      // a set keeps what it was set to — a column stays a column, a row stays a row — and it lands exactly where the
+      // pointer let go of it (the grab offset is where the grip was held), not pushed anywhere (#atolye)
+      const was = unit.kind === "set" ? arr.a.sets[unit.id] : null;
+      const kept = was && was.at === "float" ? { ...(was.vertical ? { vertical: true } : {}), ...(was.cols ? { cols: was.cols } : {}) } : {};
+      const at = reachable(d.x - d.dx, d.y - d.dy, window.innerWidth, window.innerHeight);
+      if (d.to === "float") return arr.put(unit, { at: "float", ...at, ...kept, ...(unit.kind === "panel" ? { w: d.w, h: d.h } : {}) });
+      // a set let go over an edge simply stays where it was dropped (no dock panels in Atölye)
+      if (unit.kind === "set") return arr.put(unit, { at: "float", ...at, ...kept });
       const there = [...document.querySelectorAll<HTMLElement>(`.tool-dock[data-edge="${d.to}"] > .tool-set`)].filter((s) => s.dataset.set !== unit.id).map((s) => s.getBoundingClientRect());
       arr.put(unit, { at: d.to, n: slot(d.x, d.y, d.to, there.map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))) });
     };
