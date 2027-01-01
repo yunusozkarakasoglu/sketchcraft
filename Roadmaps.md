@@ -25,6 +25,7 @@
 | Tutamaç konumu (solda/üstte), sağ menü düzeltmesi, Kilitle | ✅ |
 | Bırakılan yer + yön korunması (snap yok) | ✅ |
 | Tutamaç solda, çakışma kaydırma, ikonlu düzenleme | ✅ |
+| Tutamaç satır içi sabit + bırakma konumu tek adım | ✅ |
 | Kütüphane alt sekmeleri + dinamik kategoriler | ⬜ |
 | Eklentiler sekmesi | ⬜ |
 
