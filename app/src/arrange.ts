@@ -136,6 +136,10 @@ export const docked = <T extends { place: Place }>(sets: T[], edge: Edge): T[] =
 
 /** The arrangement after `unit` goes to `to` (null: back where it belongs). Docked sets are numbered again from 0. */
 export function moved(a: Arrangement, unit: Unit, to: Place | null): Arrangement {
+  // a floating place is kept exactly as it was given — its direction and columns included (they were being dropped,
+  // which is why a bar set to a column came back as a row) (#atolye)
+  if (unit.kind === "set" && to && to.at === "float") return { ...a, sets: { ...a.sets, [unit.id]: to } };
+  if (unit.kind === "panel" && to && to.at === "float") return { ...a, panels: { ...a.panels, [unit.id]: to } };
   if (unit.kind === "panel") {
     const panels = { ...a.panels };
     // a panel docked at its own side is simply not moved

@@ -1,5 +1,5 @@
 import { descendants } from "./grouptree";
-import { glideOn, watchGlide } from "./glide";
+import { watchGlide } from "./glide";
 import { translate, useLocale } from "./locale";
 import { TEXTURING_SET } from "./texturing-set";
 import { fileLabel, fixtureOf, wallSnap } from "./fixtures";
@@ -360,9 +360,11 @@ export default function Viewport(props: Props) {
     ortho.up.set(0, 0, 1);
     const controls = new OrbitControls(persp, renderer.domElement);
     // the glide after an orbit or pan: Camera > Smooth Camera (#251)
-    controls.enableDamping = glideOn();
-    controls.dampingFactor = 0.14;
-    const unwatchGlide = watchGlide((on) => (controls.enableDamping = on));
+    // damping would let the view drift on for a second or two after the button is let go; a drag stops when the
+    // pointer stops, as in SketchUp (#atolye). The optional glide applies to programs' camera moves, not this.
+    controls.enableDamping = false;
+    controls.dampingFactor = 0.35;
+    const unwatchGlide = watchGlide(() => (controls.enableDamping = false));
     controls.screenSpacePanning = true;
     controls.zoomToCursor = true;
     controls.minDistance = MIN_ZOOM_DISTANCE;
@@ -5360,7 +5362,14 @@ export default function Viewport(props: Props) {
           if (r.ok) L.setSel(combine(sel, { ...EMPTY, faces: r.faces as number[], edges: r.edges as number[] }, selMode(e)));
           return;
         } else {
+          // a double click on empty space puts the view back where it starts: isometric, framed on the whole model
+          // — the quickest way out of a tangle of orbits (#atolye). One click only clears the selection.
+          const edited = L.scene?.editing != null;
           await L.run({ cmd: "close" });
+          if (!edited) {
+            view("iso");
+            fit();
+          }
           return;
         }
       }
@@ -6294,10 +6303,7 @@ export default function Viewport(props: Props) {
               void L.run({ cmd: "close" });
               return;
             }
-            // a plain click on empty space puts the view back where it starts: isometric, framed on the whole
-            // model — the quickest way out of a tangle of orbits (#atolye)
-            view("iso");
-            fit();
+
           }
           return;
         }

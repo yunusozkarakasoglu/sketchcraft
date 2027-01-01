@@ -30,11 +30,11 @@ input {
 
 .app {
   --left-panel-default: 248px;
-  --right-panel-default: 272px;
+  --right-panel-default: 330px;
   --sidebar-default: clamp(185px, 24vw, 288px);
   --tray-default: clamp(240px, 22vw, 300px);
   --desktop-tray-default: clamp(260px, 30vw, 440px);
-  --web-panel-default: 320px;
+  --web-panel-default: 392px;
 
   display: grid;
   grid-template-columns: var(--left-w, var(--left-panel-default)) 1fr var(--right-w, var(--right-panel-default));
