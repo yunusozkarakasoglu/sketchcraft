@@ -3022,7 +3022,7 @@ function ModelingApp() {
 
         {!inLayout && (
         <>
-        {!phoneUi && !barPlace && sorted.bar.length + sorted.plugins.length > 0 && (
+        {!phoneUi && !ws.cmdSet && !barPlace && sorted.bar.length + sorted.plugins.length > 0 && (
         <Toolbar groups={sorted.bar} tool={tool} choose={(id) => chooseTool(id as Tool)} vertical={ws.dock === "left"} oneColumn={layout === "web"} reserve={layout === "desktop" ? 210 : 0} toolTrim={toolTrim} iconStyle={layout === "side" ? "workshop" : "default"} grow={ws.dock === "bottom" ? "up" : "down"} onCustomize={() => setShowWs(true)} extra={sorted.plugins.length ? barExtra : []}
           grip={movable ? (g, first) => { const id = first && canDock ? MAIN : sorted.plugins.includes(g[0]) ? PLUGIN_SET : g[0]; return <Grip unit={{ kind: "set", id }} label={setName(id)} arr={arr} of={id === MAIN ? ".toolbar" : ".tool-group"} tools={g} docks={canDock} />; } : undefined}>
           {!paintMoved && chip}

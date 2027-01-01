@@ -221,10 +221,10 @@ export interface SetLook {
   chip: ReactNode;
 }
 
-function SetBody({ s, look }: { s: ToolSet & { groups?: string[][] }; look: SetLook }) {
-  // one row or one column, decided by the bar's direction (its CSS), never by a count: no grid, no wrapping
+function SetBody({ s, look, vertical = false }: { s: ToolSet & { groups?: string[][] }; look: SetLook; vertical?: boolean }) {
+  // one row or one column, and the direction is given inline so no stylesheet can disagree (#atolye)
   return (
-    <div className="tool-body">
+    <div className="tool-body" style={{ display: "flex", flexDirection: vertical ? "column" : "row", flexWrap: "nowrap" }}>
       <ToolButtons groups={s.groups ?? [s.tools]} tool={look.tool} choose={look.choose} iconStyle={look.iconStyle} cols={0} chip={look.chip} />
     </div>
   );
@@ -311,7 +311,7 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             )}
             <div className="bar-body">
               {/* hand-laid (cols/vertical) wins; else a sized bar spreads by its width, and a plain one by its buttons */}
-              <SetBody s={shown} look={look} />
+              <SetBody s={shown} look={look} vertical={!!dirs[s.id]} />
             </div>
 
           </div>

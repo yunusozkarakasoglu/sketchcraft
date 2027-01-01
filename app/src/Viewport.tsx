@@ -1907,6 +1907,9 @@ export default function Viewport(props: Props) {
   }
 
   /** Where the view the tools work in is on screen: the whole canvas, or with Four Views the active pane. */
+  /** straight clicks on empty space, for the double-click reset: two in a row, nothing picked between them (#atolye) */
+  const emptyClicks = useRef(0);
+
   function viewRect(): DOMRect {
     const r = t.current!.renderer.domElement.getBoundingClientRect();
     const q = quad.current;
@@ -5379,7 +5382,10 @@ export default function Viewport(props: Props) {
           // — the quickest way out of a tangle of orbits (#atolye). One click only clears the selection.
           const edited = L.scene?.editing != null;
           await L.run({ cmd: "close" });
-          if (!edited) {
+          // a reset needs BOTH clicks on empty space: one click to let go of a selection must never jump the view
+          const bothEmpty = emptyClicks.current >= 2;
+          emptyClicks.current = bothEmpty ? 0 : 1;
+          if (!edited && bothEmpty) {
             // split view: the pane the click was in goes isometric and is framed on the model — the other panes keep
             // their own cameras (moving only the live one is why the small panes looked wrong) (#atolye)
             if (quad.current.on) {

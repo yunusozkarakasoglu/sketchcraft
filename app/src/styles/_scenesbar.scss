@@ -996,9 +996,9 @@
    one column. No grid, no width maths — a hidden button simply is not there. */
 .tool-set.placed .tool-buttons,
 .tool-set.custom-bar .tool-buttons {
-  display: flex;
+  display: flex !important;
   flex-direction: row;
-  flex-wrap: nowrap;
+  flex-wrap: nowrap !important;
   width: max-content;
   max-width: none;
   gap: 2px;
@@ -1010,5 +1010,11 @@
 
 .tool-set.placed.vertical .tool-buttons,
 .tool-set.custom-bar.vertical .tool-buttons {
-  flex-direction: column;
+  flex-direction: column !important;
+}
+
+/* the buttons of a vertical bar stack, whatever the group they came from */
+.tool-set.placed.vertical .tool-buttons .tool-group,
+.tool-set.custom-bar.vertical .tool-buttons .tool-group {
+  display: contents;
 }
