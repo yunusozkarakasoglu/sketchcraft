@@ -220,13 +220,29 @@ export function CustomBarSet({
   // a bar dragged to an edge is drawn by ToolDocks, not here
   if (place.at !== "float") return null;
   const tools = bar.groups.flat();
+  const { t } = useLocale();
   const front = useFrontBar();
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => {
+      const box = document.querySelector(".bar-menu");
+      if (!box || !box.contains(e.target as Node)) setMenu(null);
+    };
+    window.addEventListener("pointerdown", away, true);
+    return () => window.removeEventListener("pointerdown", away, true);
+  }, [menu]);
   if (!tools.length) return null;
   // one line, always: a row of every button, or a single column (#atolye)
   const cols = bar.vertical ? 1 : tools.length;
   return (
     <div
       className={`tool-set float custom-bar${bar.vertical ? " vertical" : ""}`}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        // the bar's own menu (#atolye): a row, a column, or put it away — right-click only
+        setMenu({ x: e.clientX, y: e.clientY });
+      }}
       data-set={bar.id}
       role="group"
       aria-label={bar.name}
@@ -236,6 +252,20 @@ export function CustomBarSet({
       onMouseEnter={() => raiseBar(bar.id)}
     >
       {!bar.locked && <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />}
+      {menu && (
+        <div className="bar-menu" style={{ left: menu.x, top: menu.y }} role="menu" data-testid="bar-menu-custom">
+          <button role="menuitem" onClick={() => (setMenu(null), onLayout(false))}>
+            {t("tb.horizontal")}
+          </button>
+          <button role="menuitem" onClick={() => (setMenu(null), onLayout(true))}>
+            {t("tb.vertical")}
+          </button>
+          <span className="sep" />
+          <button role="menuitem" onClick={() => (setMenu(null), onClose())}>
+            {t("tb.backTo")}
+          </button>
+        </div>
+      )}
       <div className="bar-body">
         <ToolButtons
           groups={bar.groups}

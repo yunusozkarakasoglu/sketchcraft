@@ -253,6 +253,8 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
     flex-direction: column;
     flex: 0 1 auto;
     width: var(--web-panel-default);
+    /* a saved narrow width from an older session must not squeeze it: the panel keeps a comfortable minimum */
+    min-width: 392px;
     min-height: 0;
     max-height: 100%;
     border: 0;

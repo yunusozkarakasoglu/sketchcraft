@@ -5367,8 +5367,17 @@ export default function Viewport(props: Props) {
           const edited = L.scene?.editing != null;
           await L.run({ cmd: "close" });
           if (!edited) {
-            view("iso");
-            fit();
+            // split view: the pane the click was in goes isometric and is framed on the model — the other panes keep
+            // their own cameras (moving only the live one is why the small panes looked wrong) (#atolye)
+            if (quad.current.on) {
+              const i = quad.current.active;
+              const iso = PANE_VIEWS.find((x) => x.id === "iso")!;
+              setPaneView(i, iso);
+              fitPane(i);
+            } else {
+              view("iso");
+              fit();
+            }
           }
           return;
         }
