@@ -387,6 +387,27 @@ export default function Viewport(props: Props) {
     };
     for (const k of ["pointerdown", "pointermove", "wheel"] as const) el.addEventListener(k, paneUnder, { capture: true, passive: true });
 
+    // a double click on empty space puts the view back where it starts: isometric, framed on the whole model — in the
+    // pane it happened in when the view is split (#atolye). The browser's own detection is used, so it is exactly two
+    // clicks; a click on something (or a group being edited) is left alone.
+    const onDouble = (e: MouseEvent) => {
+      const T = t.current;
+      if (!T || e.button !== 0) return;
+      if (live.current.scene?.editing != null) return;
+      if (pick(e as unknown as PointerEvent)) return;
+      const q = quad.current;
+      if (q.on) {
+        const i = q.active;
+        const iso = PANE_VIEWS.find((x) => x.id === "iso")!;
+        setPaneView(i, iso);
+        fitPane(i);
+      } else {
+        view("iso");
+        fit();
+      }
+    };
+    el.addEventListener("dblclick", onDouble);
+
     // Orbit about the surface point under the cursor when an orbit starts (SketchUp's way); off with sketchcraft.orbitPivot=off.
     // Nothing under the cursor: the view's centre, as before. The camera's eye never moves at the start, so the view does not jump.
     const pivotUnder = (cx: number, cy: number): THREE.Vector3 | null => {
@@ -1907,9 +1928,6 @@ export default function Viewport(props: Props) {
   }
 
   /** Where the view the tools work in is on screen: the whole canvas, or with Four Views the active pane. */
-  /** straight clicks on empty space, for the double-click reset: two in a row, nothing picked between them (#atolye) */
-  const emptyClicks = useRef(0);
-
   function viewRect(): DOMRect {
     const r = t.current!.renderer.domElement.getBoundingClientRect();
     const q = quad.current;
@@ -5378,28 +5396,9 @@ export default function Viewport(props: Props) {
           if (r.ok) L.setSel(combine(sel, { ...EMPTY, faces: r.faces as number[], edges: r.edges as number[] }, selMode(e)));
           return;
         } else {
-          // a double click on empty space puts the view back where it starts: isometric, framed on the whole model
-          // — the quickest way out of a tangle of orbits (#atolye). One click only clears the selection.
-          const edited = L.scene?.editing != null;
+          // the view is NOT reset here: that belongs to the browser's double-click (the dblclick listener), so one
+          // click on empty space only lets go of the selection (#atolye)
           await L.run({ cmd: "close" });
-          // a reset needs TWO quick clicks, both on empty space: one click to let go of a selection must never move
-          // the view. The stamp of the last empty click is kept in ms (performance.now), so a slow pair is not one.
-          const now = performance.now();
-          const double = emptyClicks.current > 0 && now - emptyClicks.current < 400;
-          emptyClicks.current = double ? 0 : now;
-          if (!edited && double) {
-            // split view: the pane the click was in goes isometric and is framed on the model — the other panes keep
-            // their own cameras (moving only the live one is why the small panes looked wrong) (#atolye)
-            if (quad.current.on) {
-              const i = quad.current.active;
-              const iso = PANE_VIEWS.find((x) => x.id === "iso")!;
-              setPaneView(i, iso);
-              fitPane(i);
-            } else {
-              view("iso");
-              fit();
-            }
-          }
           return;
         }
       }
@@ -5413,7 +5412,6 @@ export default function Viewport(props: Props) {
       // replaces that click (#597: over a reference image, everything is on something)
       let before: Sel | undefined;
       if (he != null || h) {
-        emptyClicks.current = 0; // a click on something breaks the pair
         before = sel;
         if (he != null) L.setSel(combine(sel, { ...EMPTY, edges: curveOf(he) }, selMode(e)));
         else {
