@@ -22,6 +22,7 @@
 | A16 | Bırakılan **bölge yönü kesin** (sol/sağ dikey, üst/alt yatay) + bar adı etiket olarak | ✅ |
 | A17 | ~~Sabitleme panelleri~~ kaldırıldı; toolbarlar **tek satır / tek sütun** | ✅ |
 | A18 | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
+| A31 | Çift boş tık → **izometrik + ortalama** (zaman damgası, 400 ms; panel içinde panele) | ✅ |
 | A30 | Atölye'de **sabit sol araç şeridi kaldırıldı** (yalnız yüzen MAIN bar, sağ tık menülü) · sıfırlama **iki ardışık boş tık** | ✅ |
 | A29 | Bar yönü **ayrı depoda** (bardir.ts) → dikey kesin çalışıyor · split panel: pan deltası normal, ortografik→perspektif, çift tık aktif panele izometrik | ✅ |
 | A28 | Dikey bar (custom barlarda da sağ tık menüsü) · split görünümde çift tık **aktif panele** izometrik · sağ panel **min 392px** | ✅ |
