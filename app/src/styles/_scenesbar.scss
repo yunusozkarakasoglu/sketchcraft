@@ -941,8 +941,8 @@
 
 .tool-set.placed.vertical,
 .tool-set.custom-bar.vertical {
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: column !important;
+  align-items: flex-start !important;
 
   > .bar,
   > .grip {

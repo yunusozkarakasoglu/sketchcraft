@@ -230,7 +230,7 @@ export function CustomBarSet({
       data-set={bar.id}
       role="group"
       aria-label={bar.name}
-      style={{ left: place.x, top: place.y, zIndex: barZ(bar.id, front) }}
+      style={{ left: place.x, top: place.y, zIndex: barZ(bar.id, front), display: "flex", flexDirection: bar.vertical ? "column" : "row", alignItems: bar.vertical ? "flex-start" : "center" }}
       onPointerDownCapture={() => raiseBar(bar.id)}
       onFocusCapture={() => raiseBar(bar.id)}
       onMouseEnter={() => raiseBar(bar.id)}

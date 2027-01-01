@@ -142,14 +142,15 @@ export function Grip({ unit, label, arr, of, className = "", tools, isMoved = fa
       const was = unit.kind === "set" ? arr.a.sets[unit.id] : null;
       const kept = was && was.at === "float" ? { ...(was.vertical ? { vertical: true } : {}), ...(was.cols ? { cols: was.cols } : {}) } : {};
       let at = reachable(d.x - d.dx, d.y - d.dy, window.innerWidth, window.innerHeight);
-      // a bar let go on top of another slides beside it, so bars never bury each other (#atolye)
+      // a bar let go over another one is put beside it, once: to its right, with a small gap — never a stack of
+      // nudges that walks the bar across the screen (#atolye)
       if (unit.kind === "set") {
         const mine = { w: d.w || 220, h: d.h || 40 };
         const others = [...document.querySelectorAll<HTMLElement>(".tool-set.placed, .tool-set.custom-bar")]
           .filter((el) => el.dataset.set !== unit.id)
           .map((el) => el.getBoundingClientRect());
-        const hits = (x: number, y: number) => others.some((r) => x < r.right + 8 && x + mine.w > r.left - 8 && y < r.bottom + 8 && y + mine.h > r.top - 8);
-        for (let i = 0; i < 24 && hits(at.x, at.y); i++) at = reachable(at.x + 24, at.y, window.innerWidth, window.innerHeight);
+        const hit = others.find((r) => at.x < r.right + 8 && at.x + mine.w > r.left - 8 && at.y < r.bottom + 8 && at.y + mine.h > r.top - 8);
+        if (hit) at = reachable(hit.right + 8, Math.max(0, hit.top), window.innerWidth, window.innerHeight);
       }
       if (d.to === "float") return arr.put(unit, { at: "float", ...at, ...kept, ...(unit.kind === "panel" ? { w: d.w, h: d.h } : {}) });
       // a set let go over an edge simply stays where it was dropped (no dock panels in Atölye)
@@ -296,8 +297,10 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             data-set={s.id}
             role="group"
             aria-label={name(s.id)}
-            /* no size and no title: a bar is one row or one column, and nothing else marks it (#atolye) */
-            style={{ left: at.x, top: at.y, zIndex: barZ(s.id, front) }}
+            /* no size and no title: a bar is one row or one column, and nothing else marks it (#atolye).
+               The direction is set here, in the style, so the grip is always at the left of a row and the top of a
+               column whatever a stylesheet says. */
+            style={{ left: at.x, top: at.y, zIndex: barZ(s.id, front), display: "flex", flexDirection: place.vertical ? "column" : "row", alignItems: place.vertical ? "flex-start" : "center" }}
             onContextMenu={(e) => {
               e.preventDefault();
               raiseBar(s.id);
