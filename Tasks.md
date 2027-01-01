@@ -24,6 +24,7 @@
 | A16 | Bırakılan **bölge yönü kesin** (sol/sağ dikey, üst/alt yatay) + bar adı etiket olarak | ✅ |
 | A17 | ~~Sabitleme panelleri~~ kaldırıldı; toolbarlar **tek satır / tek sütun** | ✅ |
 | A18 | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
+| A34 | Toolbars panelinde **ham anahtar** kalmadı (9 çeviri eklendi) · ikon havuzu **ikonlarla** (6 sütun, ad tooltip) | ✅ |
 | A33 | İzometrik: **kırmızı eksen yatay, mavi dikey** (X=0 düzlemi, up=Z) · rotate **varsayılan** davranışa döndü | ✅ |
 | A32 | Sıfırlama **tarayıcının dblclick**'i ile (tam 2 tık); sabit şerit ve pane rotate geri alındı | ✅ |
 | A31 | Çift boş tık → **izometrik + ortalama** (zaman damgası, 400 ms; panel içinde panele) | ✅ |
