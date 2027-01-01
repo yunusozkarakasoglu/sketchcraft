@@ -373,7 +373,8 @@ export default function Viewport(props: Props) {
     // model would slide at half the pointer's speed
     const orbitPan = controls as unknown as { _pan: (dx: number, dy: number) => void };
     const panWhole = orbitPan._pan.bind(controls);
-    orbitPan._pan = (dx, dy) => (quad.current.on ? panWhole(dx * 2, dy * 2) : panWhole(dx, dy));
+    // no doubling of the drag in the panes: it made the model race (#atolye)
+    orbitPan._pan = (dx, dy) => panWhole(dx, dy);
     // Four Views: a click (any button) in a pane makes it the one the tools and the camera work in, as in Maya; a
     // scroll zooms the pane it's over. Not on hover: the way up to the view bar crosses the top panes, and the view
     // you then picked went to whichever one the pointer passed last
@@ -1938,6 +1939,18 @@ export default function Viewport(props: Props) {
     was.cam = T.camera.clone();
     was.target.copy(T.controls.target);
     const p = q.panes[i];
+    // a pane that was a flat (orthographic) view is turned into a perspective one when the person works in it: orbiting
+    // an orthographic camera with the view's up vector is what made the model tip and behave oddly (#atolye)
+    if (p.cam instanceof THREE.OrthographicCamera) {
+      const o = p.cam as THREE.OrthographicCamera;
+      const pp = new THREE.PerspectiveCamera(40, (o.right - o.left) / Math.max(1, o.top - o.bottom), 0.05, 100000);
+      pp.position.copy(o.position);
+      pp.quaternion.copy(o.quaternion);
+      pp.up.copy(o.up);
+      pp.updateProjectionMatrix();
+      p.cam = pp;
+      p.name = "persp";
+    }
     const flat = p.cam instanceof THREE.OrthographicCamera;
     if (flat) {
       T.ortho.copy(p.cam as THREE.OrthographicCamera);

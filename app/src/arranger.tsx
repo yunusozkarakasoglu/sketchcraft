@@ -8,6 +8,7 @@ import { ContextMenu, type MenuItem } from "./contextmenu";
 import { useLocale } from "./locale";
 import { ToolButtons } from "./toolbar";
 import { barZ, raiseBar, useFrontBar } from "./barfront";
+import { setVertical, useBarDirs } from "./bardir";
 import { toolIcon } from "./toolbar";
 import { cleanStore, docked, EDGES, flagged, MAIN, moved, NOWHERE, reachable, slot, target, type Arrangement, type Edge, type PanelId, type Place, type Rect, type ToolSet, type Unit } from "./arrange";
 
@@ -265,6 +266,8 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
   const [editing, setEditing] = useState<string | null>(null);
   /** the bar in front: touching one brings it above the others, so nothing usable stays buried */
   const front = useFrontBar();
+  // a bar's direction (row or column) is kept by its own id, apart from the placement (bardir.ts)
+  const dirs = useBarDirs();
   /** the bar whose right-click menu is open, and the one whose edit sheet is (#atolye) */
   const [menuBar, setMenuBar] = useState<{ id: string; x: number; y: number } | null>(null);
   const [editBar, setEditBar] = useState<string | null>(null);
@@ -278,18 +281,17 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
         // button must not leave an empty place behind (#atolye)
         const shown = withOff(s, arr.a.off?.[s.id]);
         const pinned = !!arr.a.pinned?.[s.id];
-        const place = { ...s.place };
         return (
           <div
             key={s.id}
-            className={`tool-set float placed${pinned ? " pinned" : ""}${place.vertical ? " vertical" : ""}`}
+            className={`tool-set float placed${pinned ? " pinned" : ""}${dirs[s.id] ? " vertical" : ""}`}
             data-set={s.id}
             role="group"
             aria-label={name(s.id)}
             /* no size and no title: a bar is one row or one column, and nothing else marks it (#atolye).
                The direction is set here, in the style, so the grip is always at the left of a row and the top of a
                column whatever a stylesheet says. */
-            style={{ left: at.x, top: at.y, zIndex: barZ(s.id, front), display: "flex", flexDirection: place.vertical ? "column" : "row", alignItems: place.vertical ? "flex-start" : "center" }}
+            style={{ left: at.x, top: at.y, zIndex: barZ(s.id, front), display: "flex", flexDirection: dirs[s.id] ? "column" : "row", alignItems: dirs[s.id] ? "flex-start" : "center" }}
             onContextMenu={(e) => {
               e.preventDefault();
               raiseBar(s.id);
@@ -302,13 +304,9 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             {!pinned && <Grip unit={{ kind: "set", id: s.id }} label={name(s.id)} arr={arr} of=".tool-set" className="bar" tools={s.tools} isMoved docks={docks} menu={false} />}
             {editing === s.id && (
               <BarLayoutSheet
-                vertical={!!place.vertical}
+                vertical={!!dirs[s.id]}
                 onClose={() => setEditing(null)}
-                onSet={(vertical) => {
-                  // only the direction is set by hand: how many fit in a row follows the bar's own width (#atolye)
-                  const base = place.w ? { w: place.w, h: place.h } : {};
-                  arr.put({ kind: "set", id: s.id }, { at: "float", x: place.x, y: place.y, ...base, vertical });
-                }}
+                onSet={(vertical) => setVertical(s.id, vertical)}
               />
             )}
             <div className="bar-body">
@@ -333,9 +331,9 @@ export function FloatingSets({ sets, arr, look, docks = true }: { sets: (ToolSet
             if (what === "edit") return setEditBar(menuBar.id);
             if (what === "remove") return arr.flags(menuBar.id, { hidden: true });
             if (what === "pin") return arr.flags(menuBar.id, { pinned: !arr.a.pinned?.[menuBar.id] });
-            if (!float) return;
-            // a row or a column: one line, always (#atolye)
-            arr.put({ kind: "set", id: menuBar.id }, { at: "float", x: float.x, y: float.y, vertical: what === "column" });
+            // the direction is kept by the bar's own id (bardir.ts): nothing in the placement can drop it
+            if (float) arr.put({ kind: "set", id: menuBar.id }, { at: "float", x: float.x, y: float.y });
+            setVertical(menuBar.id, what === "column");
           }}
         />
       )}

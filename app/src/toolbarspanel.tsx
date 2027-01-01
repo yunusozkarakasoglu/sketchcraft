@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { Grip, type Arranger } from "./arranger";
 import { barZ, raiseBar, useFrontBar } from "./barfront";
+import { setVertical, useBarDir } from "./bardir";
 import { viewIcon } from "./cmdbuttons";
 import { TOOL_INFO } from "./workspace";
 import { ToolButtons } from "./toolbar";
@@ -222,6 +223,7 @@ export function CustomBarSet({
   const tools = bar.groups.flat();
   const { t } = useLocale();
   const front = useFrontBar();
+  const vertical = useBarDir(bar.id);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
     if (!menu) return;
@@ -234,10 +236,10 @@ export function CustomBarSet({
   }, [menu]);
   if (!tools.length) return null;
   // one line, always: a row of every button, or a single column (#atolye)
-  const cols = bar.vertical ? 1 : tools.length;
+  const cols = vertical ? 1 : tools.length;
   return (
     <div
-      className={`tool-set float custom-bar${bar.vertical ? " vertical" : ""}`}
+      className={`tool-set float custom-bar${vertical ? " vertical" : ""}`}
       onContextMenu={(e) => {
         e.preventDefault();
         // the bar's own menu (#atolye): a row, a column, or put it away — right-click only
@@ -246,7 +248,7 @@ export function CustomBarSet({
       data-set={bar.id}
       role="group"
       aria-label={bar.name}
-      style={{ left: place.x, top: place.y, zIndex: barZ(bar.id, front), display: "flex", flexDirection: bar.vertical ? "column" : "row", alignItems: bar.vertical ? "flex-start" : "center" }}
+      style={{ left: place.x, top: place.y, zIndex: barZ(bar.id, front), display: "flex", flexDirection: vertical ? "column" : "row", alignItems: vertical ? "flex-start" : "center" }}
       onPointerDownCapture={() => raiseBar(bar.id)}
       onFocusCapture={() => raiseBar(bar.id)}
       onMouseEnter={() => raiseBar(bar.id)}
@@ -254,10 +256,10 @@ export function CustomBarSet({
       {!bar.locked && <Grip unit={{ kind: "set", id: bar.id }} label={bar.name} arr={arr} of=".tool-set" className="bar" tools={tools} isMoved />}
       {menu && (
         <div className="bar-menu" style={{ left: menu.x, top: menu.y }} role="menu" data-testid="bar-menu-custom">
-          <button role="menuitem" onClick={() => (setMenu(null), onLayout(false))}>
+          <button role="menuitem" onClick={() => (setMenu(null), setVertical(bar.id, false), onLayout(false))}>
             {t("tb.horizontal")}
           </button>
-          <button role="menuitem" onClick={() => (setMenu(null), onLayout(true))}>
+          <button role="menuitem" onClick={() => (setMenu(null), setVertical(bar.id, true), onLayout(true))}>
             {t("tb.vertical")}
           </button>
           <span className="sep" />
