@@ -22,6 +22,7 @@
 | A16 | Bırakılan **bölge yönü kesin** (sol/sağ dikey, üst/alt yatay) + bar adı etiket olarak | ✅ |
 | A17 | ~~Sabitleme panelleri~~ kaldırıldı; toolbarlar **tek satır / tek sütun** | ✅ |
 | A18 | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
+| A22 | Bar bıraktığın yerde kalır (snap yok) + **dikey/yatay ayarı sürüklerken korunur** | ✅ |
 | A21 | Tutamaç yatayda **solda** / dikeyde **üstte**; sağ tık menüsü çalışır + **Kilitle/Kilidi çöz** | ✅ |
 | A20 | Bar yalnız **tek satır / tek sütun**; başlık, boyutlandırma, tutamaç menüsü kaldırıldı (menü = sağ tık) | ✅ |
 | A19 | Bara **sağ tık menüsü** (Yatay · Dikey · Düzenle · Kaldır) + **düzenleme penceresi** (mavi = açık, soluk = kapalı) | ✅ |
