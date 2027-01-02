@@ -74,11 +74,20 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 | Panel görünüm menüsü | `Viewport.tsx` overlay (`.pane-label`, `.pane-views`) + `api.setView/fitOwners` |
 | Komut düğmeleri | `app/src/cmdbuttons.tsx` (`splitButtons`, `viewButtons`, SVG veri URL ikonlar) |
 | Malzemeler sekmesi | `App.tsx` `materialsTabEl` (`BuiltinMaterials` + `paintSwatches` + `texturesPanel`) |
-| Kullanıcı toolbar'ları | `toolbarstore.ts` (w/h/locked) + `toolbarspanel.tsx` (`ToolbarsPanel`, `CustomBarSet`) |
-| Yüzen bar denetimleri | `arranger.tsx` `FloatingSets` (ad + 🔒 + ✕ + köşe) · `arrange.ts` `hidden`/`pinned` |
+| Kullanıcı toolbar'ları | `toolbarstore.ts` (bars: groups, shown, locked) + `toolbarspanel.tsx` (liste + düzenleyici + `CustomBarSet`) |
+| Bar yönü (satır/sütun) | `app/src/bardir.ts` — `sketchcraft.barDir`, bar id'siyle; yerleşim akışından bağımsız |
+| Bar öne gelme | `app/src/barfront.ts` — dokunulan bar z-index 40 |
+| Yüzen bar denetimleri | `arranger.tsx` `FloatingSets` (sağ tık menüsü: Yatay/Dikey/Düzenle/Kilitle/Kaldır) · `arrange.ts` `hidden`/`pinned`/`off` |
 | AI görev store'u | `app/src/aichatstore.ts` (panel dışında sürer) + `aiconnection.tsx` (base url/model/anahtar/Dene/Kaydet/Düzenle) |
 
 ## Bilinen tuzaklar
+
+- **Çeviri anahtarı yoksa ham anahtar görünür** (`tb.save` gibi). Yeni `t("x.y")` eklerken 16 dilin hepsine yaz; `locale.test.ts` yalnız kataloglar arası tutarlılığı denetler, eksik anahtarı yakalamaz.
+- Toolbar düğmeleri **tek satır/tek sütun**: `.tool-buttons { display:flex; flex-wrap:nowrap }` + `.tool-group { display:contents }`. Grid/`cols` yolu yok; çok gruplu set 2 satıra bölünmesin.
+- Bar yönü `bardir.ts`'te; `place.vertical` kullanma (yerleşim yeniden kurulunca düşüyordu).
+- `ExtraButton.icon` **string (data URL)**; `currentColor` `<img>` içinde çalışmaz, nötr gri kullan.
+- Çift tık sıfırlama: tarayıcı `dblclick` olayı (kendi sayaç/damga mantığı upstream tık sayacıyla çakışıyordu).
+- İzometrik: kamera **X=0 düzleminde** ve `up=(0,0,1)`; yoksa kırmızı eksen çapraz, mavi eğik görünür.
 
 - **Yazılı ray**: `.web-pill` taban yüksekliği 23px'tir; dikey yazıda bu, kelimenin boyu olur → `height: auto` şart, yoksa metin kırpılır.
 - **Tepsi üstü**: `.app.has-scenes .web-tray { top: calc($bar + 42px) }` — sahne barı (34px) tepsinin üstünü örter, yoksa ilk sekme gizlenir.
