@@ -85,7 +85,7 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 - **Çeviri anahtarı yoksa ham anahtar görünür** (`tb.save` gibi). Yeni `t("x.y")` eklerken 16 dilin hepsine yaz; `locale.test.ts` yalnız kataloglar arası tutarlılığı denetler, eksik anahtarı yakalamaz.
 - Toolbar düğmeleri **tek satır/tek sütun**: `.tool-buttons { display:flex; flex-wrap:nowrap }` + `.tool-group { display:contents }`. Grid/`cols` yolu yok; çok gruplu set 2 satıra bölünmesin.
 - Bar yönü `bardir.ts`'te; `place.vertical` kullanma (yerleşim yeniden kurulunca düşüyordu).
-- Bar katmanı `barZ` = 24 (öndeki 26); **30 üstü her şey menüdür** — bar z-index'ini 30 üstüne çıkarma, üst menü altında kalır.
+- Bar katmanı `barZ` = 24 (öndeki 26); `.topbar`/menubar 1000, açılan menü 1001 — **menü katmanına dokunma**, bar bunun altında kalır — bar z-index'ini 30 üstüne çıkarma, üst menü altında kalır.
 - `ExtraButton.icon` **string (data URL)**; `currentColor` `<img>` içinde çalışmaz, nötr gri kullan.
 - Çift tık sıfırlama: tarayıcı `dblclick` olayı (kendi sayaç/damga mantığı upstream tık sayacıyla çakışıyordu).
 - İzometrik: kamera **X=0 düzleminde** ve `up=(0,0,1)`; yoksa kırmızı eksen çapraz, mavi eğik görünür.
