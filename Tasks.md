@@ -48,7 +48,7 @@
 | # | İş | Durum |
 | --- | --- | --- |
 | N1 | Kütüphane alt sekmeleri: **Dokular/Materyaller \| Modeller** + kapalı kategori akordeonları | ✅ |
-| N3 | Ekleme penceresinde **dosya seçimi**: seçilen dosya `library_add` ile **kütüphane klasörüne, kategori alt klasörüne** kopyalanır | ✅ |
+| N3 | Ekleme penceresinde **dosya seçimi**: tüm import türleri (skp/dwg/ifc/obj/glb/fbx/stl/…+resim), `library_add` ile kütüphane klasörüne **kategori alt klasörüne** kopyalanır | ✅ |
 | N2 | Ekleme penceresi: **ad · kategori (yeni kategori dahil) · ikon** → `kutuphanestore` (localStorage); **sayfanın ortasında** açılır | ✅ |
 | N3 | **Eklentiler** sekmesi (toggle ↔ bar grupları) | ⬜ |
 | N4 | Motor: `revolve` komutu + "line to surface" plugin'i | ⬜ |
