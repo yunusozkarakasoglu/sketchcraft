@@ -83,6 +83,21 @@ CLI `ai` ───────┘        │
 | Yüzey grubunun adı **Loft** | Motorun gerçek adı (`loft.rs`, #27), Curviloft sadece esin kaynağı |
 | AI aracı olarak MCP şeması yeniden kullanıldı | Tek doğruluk kaynağı; yeni araç MCP'ye eklenince AI da kazanır |
 
+### Katman sırası (z-index) — pencere içinde ne neyin üstünde
+
+| Katman | Değer | Neden |
+| --- | --- | --- |
+| Sahne / tuval | — | en altta |
+| Sağ panel, sahne barı | 15-18 | modelin yanında durur |
+| Yüzen bar (varsayılan) | 24 | sahne içeriğinin üstünde |
+| Yüzen bar (öne alınmış) | 26 | yalnız komşularının üstünde |
+| Bağlam menüsü / dropdown | 30 | her şeyin üstünde açılır |
+| Bar sağ tık menüsü · düzenleme perdesi | 60 · 61 | barın kendi menüsü |
+| **Üst çubuk ve menüleri** | **1000 · 1001** | hiçbir şey kapatamaz |
+
+**Kural:** `z-index` taşıyan bir kapsayıcı, çocuklarının tavanıdır. `.topbar` 20 iken menüye 32 vermek işe yaramıyordu;
+bu yüzden menü ailesi (`.topbar`, `.menubar-wrap`, `.menubar`, `.menubar-menu`) birlikte 1000/1001'e taşındı.
+
 ### Atölye katmanı (#atolye)
 
 ```

@@ -108,6 +108,8 @@ Kurulu sürüm: `~/Applications/SketchCraft/SketchCraft_0.3.30_amd64.AppImage` �
 
 ## Son commit'ler
 
-- `e54fc7e3` hafıza: AI + atölye faz 1
-- `eec87c68` ai: API sağlayıcısı + atolye çalışma alanı
-- `824030b8` hafıza: çatal kurulumu, mimari haritası (upstream tabanı `f1207111`)
+- Toolbar sistemi bitti: liste/düzenleyici (ikonlu sepet+havuz), tek satır/sütun, sağ tık menüsü, kilitle, dolgulu kutu
+- Katman sırası: bar 24/26, bağlam menüsü 30, üst çubuk + menüleri **1000/1001**
+- Görünüm: izometrik (kırmızı yatay, mavi dikey), çift boş tık sıfırlama (`dblclick`), varsayılan rotate
+- AI: `core/src/ai.rs` + `sketchcraft ai` + `/ai/*` köprüsü + Tauri `ai_*` + `aichatstore`
+- Çatal kurulumu ve mimari haritası (upstream tabanı `f1207111`)
