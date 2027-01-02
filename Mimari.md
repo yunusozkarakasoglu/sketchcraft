@@ -83,6 +83,14 @@ CLI `ai` ───────┘        │
 | Yüzey grubunun adı **Loft** | Motorun gerçek adı (`loft.rs`, #27), Curviloft sadece esin kaynağı |
 | AI aracı olarak MCP şeması yeniden kullanıldı | Tek doğruluk kaynağı; yeni araç MCP'ye eklenince AI da kazanır |
 
+### Kütüphane (#atolye): kategori nerede yaşar
+
+- **Klasörler**: kütüphane dizininde kategori = alt klasör. `cmd library_add {paths, dir}` dosyayı kopyalar
+  (`dir` = kategori), `cmd library` klasörü okur → `entries[].collection` kategori adı.
+- **JSON**: `localStorage["sketchcraft.kutuphane"]` yalnız **kutucuk bilgisi** (ad, tür, kategori, ikon, dosya yolu).
+  Dosyanın kendisi klasörde, metadata yerel JSON'da.
+- **Hazır dokular**: `public/textures/index.json` (kategori + dosya + gerçek ölçü) → `BuiltinMaterials` akordeonları.
+
 ### Katman sırası (z-index) — pencere içinde ne neyin üstünde
 
 | Katman | Değer | Neden |
