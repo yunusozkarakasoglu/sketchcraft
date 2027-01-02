@@ -26,4 +26,10 @@ export function useFrontBar(): string | null {
 }
 
 /** The stacking order a bar is drawn at: the one in front, or the ordinary one. */
-export const barZ = (id: string, front: string | null): number => (front === id ? 40 : 20);
+/**
+ * Stacking of a bar against the rest of the window. The top menus (31/32) and every dropdown (30) must be drawn over
+ * the bars, so a bar stays well under them; the front one only lifts a step, enough to keep it above its neighbours.
+ */
+export const BAR_Z = 24;
+export const BAR_Z_FRONT = 26;
+export const barZ = (id: string, front: string | null): number => (front === id ? BAR_Z_FRONT : BAR_Z);
