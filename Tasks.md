@@ -48,7 +48,7 @@
 | # | İş | Durum |
 | --- | --- | --- |
 | N1 | Kütüphane alt sekmeleri: **Dokular/Materyaller \| Modeller** + kapalı kategori akordeonları | ✅ |
-| N2 | Ekleme penceresi: **ad · kategori (yeni kategori dahil) · ikon** → `kutuphanestore` (localStorage) | ✅ |
+| N2 | Ekleme penceresi: **ad · kategori (yeni kategori dahil) · ikon** → `kutuphanestore` (localStorage); **sayfanın ortasında** açılır | ✅ |
 | N3 | **Eklentiler** sekmesi (toggle ↔ bar grupları) | ⬜ |
 | N4 | Motor: `revolve` komutu + "line to surface" plugin'i | ⬜ |
 | — | ~~Hizalama kılavuz çizgileri~~ | ❌ iptal (kullanıcı) |
