@@ -17,6 +17,7 @@
 | T9 | Bırakılan yer **korunur** (snap yok); çakışırsa tek adımda **yanına** kayar | ✅ |
 | T10 | Tutamaç **kendi şeridinde** (ilk düğmenin üstüne binmez) | ✅ |
 | T11 | Örtüşen barlarda **seçili olan öne** gelir | ✅ |
+| T14 | Bar kutusu **dolgulu** (`var(--panel)`, 9px köşe, 2px iç boşluk, hafif gölge) — şeffaf değil | ✅ |
 | T13 | Katman sırası: **üst menüler barların üstünde** (`barZ` 26/24; menubar 31/32) | ✅ |
 | T12 | KONUM (Alt/Üst/Sol/Sağ) seçicisi **kaldırıldı**; yer sürüklemeyle | ✅ |
 
