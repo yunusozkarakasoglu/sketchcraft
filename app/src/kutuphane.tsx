@@ -6,6 +6,7 @@ import { BuiltinMaterials, loadBuiltinIndex } from "./builtinmaterials";
 import { FIXTURES, FIXTURE_GROUPS, sizeText } from "./fixtures";
 import { useLocale } from "./locale";
 import { addLibItem, libCustom, removeLibItem, useLib, type LibItem, type LibKind } from "./kutuphanestore";
+import { pickLibraryFile } from "./files";
 import type { Scene } from "./engine";
 import type { Run } from "./panelkit";
 
@@ -210,10 +211,24 @@ export function Kutuphane({
           cats={add === "tex" ? [...texCats, ...libCustom("tex")] : [...FIXTURE_GROUPS, ...libCustom("model")]}
           label={(c) => (add === "tex" && texCats.includes(c) ? t(`builtin.cat.${c}`) : add === "model" && (FIXTURE_GROUPS as readonly string[]).includes(c) ? t(`fixtures.${c}`) : c)}
           onClose={() => setAdd(null)}
-          onSave={(name, category, icon) => {
-            addLibItem({ kind: add, name, category, icon, color: add === "tex" ? undefined : undefined });
-            setAdd(null);
-            onToast(t("kt.added").replace("{name}", () => name));
+          onSave={(name, category, icon, file) => {
+            void (async () => {
+              // the file is copied into the library folder, under the category as a sub-folder (#atolye): that is what
+              // the folder listing reads, so the item shows up there too — the JSON beside it only holds the tile's
+              // name and icon
+              let path: string | undefined;
+              if (file) {
+                const r = await run({ cmd: "library_add", paths: [file], dir: category });
+                path = r.ok ? String(r.path ?? file) : undefined;
+                if (!r.ok) {
+                  onToast(`${t("kt.copyFailed")}: ${String(r.error ?? "")}`, true);
+                  return;
+                }
+              }
+              addLibItem({ kind: add, name, category, icon, path });
+              setAdd(null);
+              onToast(t("kt.added").replace("{name}", () => name));
+            })();
           }}
         />
       )}
@@ -232,7 +247,7 @@ function AddWindow({
   kind: LibKind;
   cats: string[];
   label: (c: string) => string;
-  onSave: (name: string, category: string, icon: string) => void;
+  onSave: (name: string, category: string, icon: string, file: string | null) => void;
   onClose: () => void;
 }) {
   const { t } = useLocale();
@@ -240,6 +255,7 @@ function AddWindow({
   const [cat, setCat] = useState("");
   const [fresh, setFresh] = useState("");
   const [icon, setIcon] = useState("cube");
+  const [file, setFile] = useState<string | null>(null);
   const category = cat === "::new" ? fresh.trim() : cat;
   return (
     <div className="bar-edit-back" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -250,6 +266,15 @@ function AddWindow({
             ✕
           </button>
         </header>
+        <div className="kt-field">
+          <span>{t("kt.file")}</span>
+          <div className="kt-file">
+            <button className="btn small ghost" onClick={() => void pickLibraryFile(kind).then((p) => p && setFile(p))} data-testid="kt-file">
+              {t("kt.chooseFile")}
+            </button>
+            <i title={file ?? undefined}>{file ? file.split("/").pop() : t("kt.noFile")}</i>
+          </div>
+        </div>
         <label className="kt-field">
           <span>{t("kt.name")}</span>
           <input value={name} placeholder={t("kt.nameHint")} onChange={(e) => setName(e.target.value)} data-testid="kt-name" autoFocus />
@@ -280,7 +305,7 @@ function AddWindow({
           </div>
         </div>
         <footer>
-          <button className="btn" disabled={!name.trim() || !category} onClick={() => onSave(name.trim(), category, icon)} data-testid="kt-save">
+          <button className="btn" disabled={!name.trim() || !category || !file} onClick={() => onSave(name.trim(), category, icon, file)} data-testid="kt-save">
             {t("kt.save")}
           </button>
           <button className="btn ghost" onClick={onClose}>

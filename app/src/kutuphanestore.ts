@@ -13,6 +13,8 @@ export interface LibItem {
   icon: string;
   /** a texture's colour, as #rrggbb */
   color?: string;
+  /** where the file lives in the library folder — set when a file was picked and copied there */
+  path?: string;
 }
 
 const KEY = "sketchcraft.kutuphane";

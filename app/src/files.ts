@@ -31,6 +31,24 @@ export async function pickOpen(): Promise<string | null> {
   return typeof r === "string" ? r : null;
 }
 
+/** A picture (a texture) or a model file to put in the library (#atolye): the shelf's own list of kinds. */
+export async function pickLibraryFile(kind: "tex" | "model"): Promise<string | null> {
+  const tex = ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"];
+  const model = ["sketchcraft", "skp", "obj", "dae", "glb", "gltf", "fbx", "stl", "3mf", "ply", "dxf"];
+  if (inTauri) {
+    const r = await open({
+      multiple: false,
+      filters:
+        kind === "tex"
+          ? [{ name: "Pictures", extensions: tex }]
+          : [{ name: "Models", extensions: model }, { name: "Pictures", extensions: tex }],
+    });
+    return typeof r === "string" ? r : null;
+  }
+  const list = (kind === "tex" ? tex : model).map((e) => "." + e).join(", ");
+  return nonEmpty(await ask(kind === "tex" ? "Which picture?" : "Which model file?", "", `The full path on this computer, ending in one of ${list}.`));
+}
+
 export async function pickSave(defaultName: string, ext: string, label: string, also: { ext: string; label: string }[] = []): Promise<string | null> {
   // the /try page: the engine writes into its own downloads folder and the browser downloads the file (engine.ts)
   if (inWasm) return `/downloads/${defaultName.split("/").pop() || `model.${ext}`}`;
