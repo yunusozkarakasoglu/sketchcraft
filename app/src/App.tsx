@@ -64,6 +64,7 @@ import { pickDimension, pickedDimensions, selectionChanged, usePickedDimensions 
 import { pickGuide, pickedGuide, usePickedGuide } from "./guidesel";
 import { Environments, Examples, Templates } from "./environments";
 import { Library } from "./library";
+import { Kutuphane } from "./kutuphane";
 import { MeasureFields, setReading } from "./measurebox";
 import { Outliner, Tags } from "./outliner";
 import { ModelPanel } from "./modelpanel";
@@ -2612,7 +2613,25 @@ function ModelingApp() {
         )}
         {scene && curTab === "library" && (
           <>
-            {libraryEl}
+            {/* the Library tab (#atolye): two shelves, every category shut until it is opened, and the small add
+                window that puts a texture or a model of one's own under a category */}
+            <Kutuphane
+              scene={scene}
+              run={run}
+              onToast={say}
+              place={(k) => {
+                setPlacing(k);
+                setTool(k ? "place" : "select");
+              }}
+              placing={placing}
+              chosen={paintMaterial}
+              choose={(n) => {
+                setPaintMaterial(n);
+                const ids = [...sel.faces, ...sel.groups];
+                if (ids.length) void run({ cmd: "paint", ids, material: n });
+                else chooseTool("paint");
+              }}
+            />
             <details className="panel-fold" open>
               <summary>{tr("app.build")}</summary>
               <BuildTools tool={tool} setTool={chooseTool} build={build} setBuild={setBuild} units={scene.units || "m"} scene={scene} run={run} />
