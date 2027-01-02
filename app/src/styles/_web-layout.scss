@@ -43,7 +43,9 @@ $card-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
   .topbar {
     grid-column: 1;
     grid-row: 1;
-    z-index: 20;
+    /* the top bar owns the menus, so it stands above every floating thing in the window: with a lower number the bar's
+       File/Edit menus were drawn under a toolbar (#atolye) */
+    z-index: 1000;
     height: $bar;
     padding: 0;
     background: transparent;

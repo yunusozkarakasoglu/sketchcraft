@@ -5,14 +5,16 @@
 
 .menubar-wrap {
   position: relative;
-  z-index: 31; /* above the click-away scrim */
+  /* the top menus belong to nobody but themselves: they are the one layer nothing may cover — not a floating bar, not
+     a panel (#atolye) */
+  z-index: 1000; /* above the click-away scrim and every bar */
   margin-left: 2px;
   flex-shrink: 0;
 }
 
 .menubar {
   position: relative;
-  z-index: 21; /* above the scrim, which is inside the same wrapper */
+  z-index: 1000; /* above the scrim, which is inside the same wrapper */
   display: flex;
   align-items: center;
   gap: 1px;
@@ -41,7 +43,7 @@
 }
 
 .menubar-menu {
-  z-index: 32;
+  z-index: 1001;
   min-width: 220px;
   padding: 5px;
   border-radius: 11px;
