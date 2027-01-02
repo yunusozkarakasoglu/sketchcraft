@@ -1015,3 +1015,23 @@
 .tool-set.custom-bar.vertical .tool-buttons .tool-group {
   display: contents;
 }
+
+/* The cart's chips (#atolye): the button's icon in a small square, with the arrows and the × beside it. */
+.tb-chip {
+  gap: 2px;
+
+  .tb-chip-icon {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: var(--panel);
+
+    img,
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
